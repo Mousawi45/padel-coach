@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Padel technique coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1d56b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Padel Coach">
+<meta name="claude:search" content="A padel technique coach app. Pick a stroke to watch an animated player demonstrate each phase with spoken cues, record or upload a clip of yourself for pose-tracked feedback on knee bend, contact point, arm shape and follow-through, and run voice-guided shadow drills while tracking scores over time. Styled like a sports app on a blue padel court with an optic-yellow ball accent; similar to a tennis swing analyser or a video coaching tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a club coach on court: direct, encouraging, precise, measured numbers over vague praise
+   IDEA: a coach's courtside tablet: the court, the player, the cue for this exact moment
+   PICTURE: an animated player on a blue padel court (glass, net, optic-yellow ball) that is also your own video with a skeleton
+   COLOUR and TYPE: court blue fields, white lines, optic-yellow accent; Barlow Condensed for scoreboard figures, Barlow for text
+   LAYOUT: app shell: court-blue header, stroke strip, big stage, cues below (side by side when wide); tab bar at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08132a);--ink:light-dark(#0e1b31,#e9effb);--mute:light-dark(#53627a,#9fb0cb);--line:light-dark(#e1e8f1,#1c2c49);--card:light-dark(#f3f6fb,#0e1c38);--court:#1d56b8;--court2:#164593;--ball:#d9f23c;--ballInk:#17200a;--sky1:light-dark(#eaf2fc,#0e2143);--sky2:light-dark(#d2e1f5,#0a1730);--fig:light-dark(#0f2340,#f1f5ff);--fig2:light-dark(#8399bb,#5f78a3);--racket:light-dark(#ffffff,#17305a);--glass:light-dark(rgba(140,185,230,.38),rgba(120,170,230,.16));--good:#16a05c;--close:#e08e00;--fix:#e2463b;--accent:light-dark(#1d56b8,#d9f23c);--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(74px + var(--safe-b))}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',Barlow,system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:.005em;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:16px;text-decoration:none;user-select:none}
+.btn.primary{background:var(--ball);color:var(--ballInk);border-color:var(--ball)}.btn.blue{background:var(--court);color:#fff;border-color:var(--court)}
+.btn:disabled{opacity:.5;cursor:default}.btn svg,.ib svg{width:20px;height:20px;flex:none}
+.ib{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);display:inline-grid;place-items:center;padding:0}
+.ib[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.seg button{min-height:43px;min-width:46px;padding:0 12px;border:0;background:transparent;font-weight:600}.seg button[aria-pressed=true]{background:var(--court);color:#fff}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(--court);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));--claude-color:#fff;--claude-background:transparent;position:relative;overflow:hidden}
+.top .mark{width:34px;height:34px;flex:none}.top h1{font-size:28px;color:#fff}.top .sub{font-size:13px;opacity:.82;margin-top:2px}
+.top .tools{margin-left:auto;display:flex;gap:8px}.top .ib{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.top::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border:3px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none}
+</style>
+<claude-header class="top">
+  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#d9f23c"/><path d="M6 13c8 3 8 11 0 14M34 13c-8 3-8 11 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <div><h1>Padel Coach</h1><div class="sub" id="topSub">Technique, one stroke at a time</div></div>
+  <div class="tools"><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+</claude-header>
+
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 0 10px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .g{font-size:11px;font-weight:600;opacity:.6;margin-right:6px;text-transform:none}
+</style>
+<main>
+<!-- ================= LEARN ================= -->
+<style>
+.learn{display:grid;gap:18px;padding-bottom:28px}
+@media(min-width:600px){.stage{aspect-ratio:5/4}}
+@media(min-width:900px){.learn{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.learn .stagecol{position:sticky;top:12px}}
+.stage{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--sky2);box-shadow:0 1px 0 var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage{border-radius:18px 18px 0 0}
+.pill{background:var(--court);color:#fff;border-radius:0 0 18px 18px;padding:10px 14px;min-height:72px}
+.pill b{font-family:'Barlow Condensed',sans-serif;font-size:22px;display:block;line-height:1.05}.pill span{font-size:15px;opacity:.95;display:block;margin-top:3px;line-height:1.35}
+.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.timeline{display:flex;gap:3px;margin-top:10px;position:relative}
+.timeline button{flex:var(--w) 1 0;min-height:40px;border:0;border-radius:8px;background:var(--card);font-size:12px;font-weight:600;color:var(--mute);padding:4px 2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.timeline button.on{background:var(--court);color:#fff}
+.timeline .head{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ball);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none;left:0}
+.learninfo h2{font-size:clamp(32px,6vw,44px)}.learninfo .why{margin:8px 0 0;max-width:62ch}
+.learninfo h3{font-size:22px;margin:22px 0 8px}
+.cues{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cues li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid transparent;cursor:pointer}
+.cues li.on{border-color:var(--court);background:light-dark(#e9f0fb,#122a55)}
+.cues li b{font-family:'Barlow Condensed',sans-serif;font-size:19px;display:block;line-height:1.1}.cues li span{font-size:15px}
+.cues .ib{width:40px;height:40px}
+.mist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.mist li{padding-left:14px;border-left:3px solid var(--fix)}.mist b{display:block;font-weight:600}.mist span{color:var(--mute);font-size:15px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+</style>
+<section class="view wrap" id="v-learn" data-view="learn">
+  <div class="strip" id="learnStrip" role="group" aria-label="Strokes"></div>
+  <div class="learn">
+    <div class="stagecol">
+      <div class="stage" id="stage"><canvas id="stageCv" aria-label="Animated player demonstrating the stroke" role="img"></canvas></div>
+      <div class="pill" id="pill" aria-live="polite"><b id="pillName">Ready</b><span id="pillCue"></span></div>
+      <div class="transport">
+        <button class="ib" id="playBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIco" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+        <div class="seg" id="speedSeg" role="group" aria-label="Speed"><button data-s=".25">¼×</button><button data-s=".5" aria-pressed="true">½×</button><button data-s="1">1×</button></div>
+        <button class="ib" id="prevPh" aria-label="Previous phase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ib" id="nextPh" aria-label="Next phase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="btn blue" id="walkBtn" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Talk me through it</span></button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="learninfo">
+      <h2 id="sName">Forehand</h2>
+      <p class="why" id="sWhy"></p>
+      <h3>Cues, phase by phase</h3>
+      <ol class="cues" id="sCues"></ol>
+      <h3>Common mistakes</h3>
+      <ul class="mist" id="sMist"></ul>
+      <div class="actions"><button class="btn primary" id="goRec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Record this stroke</button><button class="btn" id="goDrill">Drill it with audio</button></div>
+      <p class="note">Grip for every shot: continental. Hold the racket as if you were shaking hands with its edge.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYZE ================= -->
+<style>
+.ana{display:grid;gap:16px;padding-bottom:28px}
+.film{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px}
+.film svg{width:92px;height:70px}.film b{font-family:'Barlow Condensed',sans-serif;font-size:20px;display:block}
+.cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.cap .btn{min-height:58px;font-size:16px;white-space:nowrap;padding:10px 12px}
+.player{display:grid;gap:10px}
+.vbox{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/10;max-height:70vh}
+.vbox video,.vbox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.scrub{position:relative;height:36px}.scrub input{width:100%;margin:0;height:36px;accent-color:var(--court)}
+.scrub .tick{position:absolute;top:2px;width:4px;height:8px;border-radius:2px;background:var(--ball);transform:translateX(-2px);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.busy{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px}
+.busy .bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.busy .bar i{display:block;height:100%;width:0;background:var(--court);transition:width .2s}
+.busy span{font-size:14px;color:var(--mute);min-width:0}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--court);color:#fff;border-radius:18px;padding:16px}
+.ring{width:104px;height:104px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:40px}
+.sum h3{font-size:26px;color:#fff}.sum p{margin:6px 0 0;font-size:15px;opacity:.95}
+.sum .btn{margin-top:10px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;min-height:42px}
+.kf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kf figure{margin:0}.kf canvas{width:100%;aspect-ratio:3/4;border-radius:12px;background:#000;display:block}
+.kf canvas.model{aspect-ratio:4/3;background:var(--sky2);margin-top:6px}
+.kf figcaption{font-weight:600;font-size:14px;margin-top:4px}.kf figcaption span{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:14px;background:var(--card)}
+.checks .dot{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--mute)}
+.checks .good .dot{background:var(--good)}.checks .close .dot{background:var(--close)}.checks .fix .dot{background:var(--fix)}
+.checks b{display:block}.checks .v{font-size:15px}.checks .tg{font-size:13px;color:var(--mute)}.checks .tip{font-size:15px;margin-top:6px}
+.checks .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.good .tag{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.close .tag{background:color-mix(in srgb,var(--close) 20%,transparent);color:var(--close)}.fix .tag{background:color-mix(in srgb,var(--fix) 16%,transparent);color:var(--fix)}
+.ai{border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.ai h4{margin:12px 0 4px;font-size:15px}.ai ul{margin:0;padding-left:20px}.ai .cue{display:inline-block;background:var(--ball);color:var(--ballInk);border-radius:6px;padding:0 6px;font-weight:600;font-size:14px}
+.sec-h{font-size:22px;margin:6px 0 0}
+</style>
+<section class="view wrap hidden" id="v-analyze" data-view="analyze">
+  <div class="strip" id="anaStrip" role="group" aria-label="Stroke to analyze"></div>
+  <div class="ana">
+    <div class="film">
+      <svg viewBox="0 0 92 70" aria-hidden="true"><rect x="0" y="56" width="92" height="14" rx="3" fill="#1d56b8"/><circle cx="22" cy="18" r="6" fill="currentColor"/><path d="M22 24v16M22 28l-9 7M22 28l10 5M22 40l-7 16M22 40l8 16" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="62" y="34" width="22" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="73" cy="41" r="3.5" fill="currentColor"/><path d="M73 48v8" stroke="currentColor" stroke-width="3"/><path d="M58 41H36" stroke="#d9f23c" stroke-width="3" stroke-dasharray="4 4"/></svg>
+      <div><b>How to film</b><span id="filmTip"></span></div>
+    </div>
+    <div class="cap">
+      <label class="btn primary"><input type="file" accept="video/*" capture="environment" id="recIn" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Record a clip</label>
+      <label class="btn"><input type="file" accept="video/*" id="pickIn" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16v3h16v-3M12 4v11M7 9l5-5 5 5"/></svg>Choose a video</label>
+      <button class="btn blue hidden" id="liveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>Live coach</button>
+    </div>
+    <p class="note" id="capNote">Recording opens your phone's camera. When you stop, the clip comes back here, gets analysed on your phone, and you hear the feedback. Clips up to 20 seconds work best.</p>
+    <div class="player hidden" id="player">
+      <div class="vbox"><video id="vid" playsinline muted preload="auto"></video><canvas id="ovl"></canvas></div>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Video position"><div id="ticks"></div></div>
+      <div class="transport">
+        <button class="ib" id="vPlay" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="vIco" d="M8 5v14l11-7z"/></svg></button>
+        <button class="ib" id="vBack" aria-label="Back one frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ib" id="vFwd" aria-label="Forward one frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="seg" id="vSpeed" role="group" aria-label="Playback speed"><button data-s=".25" aria-pressed="true">¼×</button><button data-s=".5">½×</button><button data-s="1">1×</button></div>
+        <button class="ib" id="vSkel" aria-pressed="true" aria-label="Show skeleton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 10h10M12 14l-4 6M12 14l4 6"/></svg></button>
+      </div>
+      <div class="busy hidden" id="busy"><div class="bar"><i id="busyBar"></i></div><span id="busyTxt">Loading…</span><button class="btn" id="busyStop" style="min-height:38px;padding:6px 12px">Stop</button></div>
+      <button class="btn primary hidden" id="anaBtn">Analyze from here</button>
+    </div>
+    <div id="results" class="hidden" style="display:grid;gap:16px">
+      <div class="sum"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="43" fill="none" stroke="#d9f23c" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999"/></svg><b id="ringNum">–</b></div>
+        <div><h3 id="sumH">Analysis</h3><p id="sumP"></p><button class="btn" id="sumSay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>Hear the feedback</button></div></div>
+      <p class="note hidden" id="sumNotes"></p>
+      <div class="strip" id="repStrip" role="group" aria-label="Swings" style="padding:0"></div>
+      <h3 class="sec-h" id="kfH">You vs the model</h3>
+      <div class="kf" id="kf"></div>
+      <h3 class="sec-h" id="chkH">What I measured</h3>
+      <ul class="checks" id="checks"></ul>
+      <div class="ai hidden" id="aiCard"><h3 class="sec-h" style="margin:0" id="aiTitle">AI coach review</h3>
+        <p class="note" id="aiIntro">Sends three still frames from the selected swing, plus the measurements, to Claude for a written review.</p>
+        <button class="btn blue" id="aiBtn" style="margin-top:10px">Get the review</button><div id="aiOut" aria-live="polite"></div></div>
+      <p class="note" id="anaFoot"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DRILLS ================= -->
+<style>
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:12px 0 28px}
+.dc{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}
+.dc h3{font-size:24px}.dc .meta{font-size:13px;color:var(--mute);font-weight:600}.dc p{margin:0;font-size:15px}.dc .btn{justify-self:start;margin-top:4px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,12,28,.55);display:grid;place-items:end center}
+.sheet>div{background:var(--bg);width:min(560px,100%);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + var(--safe-b));display:grid;gap:14px;max-height:92vh;overflow:auto}
+@media(min-width:600px){.sheet{place-items:center}.sheet>div{border-radius:20px}}
+.sheet h3{font-size:28px}.sheet .seg{display:flex;width:100%}.sheet .seg button{flex:1;padding:0 6px}.row{display:grid;gap:6px}.row label{font-weight:600;font-size:14px;color:var(--mute)}
+.run{position:fixed;inset:0;z-index:60;background:var(--court);color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(18px + var(--safe-b))}
+.run .mid{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;gap:6px;min-height:0}
+.run canvas{width:min(78vw,360px);aspect-ratio:1/1;max-height:38vh;border-radius:18px;--sky1:#2463c9;--sky2:#1a4fa8}
+.run .call{text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(46px,13vw,104px);line-height:1;padding:6px 10px 12px}
+.run .meta{display:flex;justify-content:space-between;font-weight:600;font-size:17px}
+.run .pbar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin:12px 0}.run .pbar i{display:block;height:100%;background:var(--ball);width:0}
+.run .btns{display:flex;gap:10px;justify-content:center}.run .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;min-width:120px}
+.run .btn.primary{background:var(--ball);color:var(--ballInk);border-color:var(--ball)}
+.run .sub{text-align:center;font-size:17px;opacity:.85;margin-top:-6px}
+</style>
+<section class="view wrap hidden" id="v-drills" data-view="drills">
+  <p class="note" style="margin-top:14px">Put your phone in your pocket or on the bench, earbuds in. The voice calls the rhythm; you move.</p>
+  <div class="dl" id="drillList"></div>
+</section>
+
+<!-- ================= PROGRESS ================= -->
+<style>
+.pg{display:grid;gap:14px;padding:14px 0 28px}
+.ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pc{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:6px}
+.pc h3{font-size:21px}.pc .nums{display:flex;gap:16px;font-size:13px;color:var(--mute);font-weight:600}.pc .nums b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:30px;color:var(--ink);line-height:1}
+.bars{display:flex;align-items:flex-end;gap:4px;height:44px}.bars i{flex:1;max-width:22px;background:var(--court);border-radius:3px 3px 0 0;min-height:3px}.bars i:last-child{background:var(--ball)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card)}
+.hist .sc{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;text-align:right}
+.hist .d{font-size:13px;color:var(--mute)}.hist .ib{width:40px;height:40px}
+.empty{padding:28px 18px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mute)}
+</style>
+<section class="view wrap hidden" id="v-progress" data-view="progress">
+  <div class="pg"><div class="ps" id="pStrokes"></div><h3 class="sec-h">Sessions</h3><ul class="hist" id="pHist"></ul><p class="note" id="pStore"></p></div>
+</section>
+</main>
+
+<!-- ================= LIVE (only where the camera is allowed) ================= -->
+<style>
+.live{position:fixed;inset:0;z-index:70;background:#000;color:#fff}.live video,.live canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.live .hud{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 14px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.live .hud b{font-family:'Barlow Condensed',sans-serif;font-size:26px}.live .say{position:absolute;left:14px;right:14px;bottom:calc(84px + var(--safe-b));text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;text-shadow:0 2px 8px #000}
+.live .bot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:14px 14px calc(14px + var(--safe-b))}
+.live .bot .btn:not(.primary){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.live.mirror video,.live.mirror canvas{transform:scaleX(-1)}
+</style>
+<div class="live hidden" id="live"><video id="lvid" playsinline muted></video><canvas id="lcv"></canvas>
+  <div class="hud"><div><b id="lName">Forehand</b><div id="lStat">Starting camera…</div></div><div style="text-align:right"><b id="lScore">–</b><div id="lReps">0 swings</div></div></div>
+  <div class="say" id="lSay"></div><div class="bot"><button class="btn" id="lFlip">Flip camera</button><button class="btn primary" id="lStop">Stop &amp; review</button></div></div>
+
+<!-- ================= TABS ================= -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px max(6px,env(safe-area-inset-left)) calc(4px + var(--safe-b))}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:7px 0;text-decoration:none;color:var(--mute);font-size:12.5px;font-weight:600;border-radius:12px;min-height:56px}
+.tabs a svg{width:24px;height:24px}.tabs a[aria-current=page]{color:var(--accent)}.tabs a[aria-current=page] svg{stroke-width:2.4}
+@media(min-width:900px){.tabs{max-width:640px;margin:0 auto 10px;border:1px solid var(--line);border-radius:18px;bottom:0;left:0;right:0}}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="5" r="2"/><path d="M9 7v6l-3 7M9 13l3 7M9 9l5 2 3-5"/></svg>Learn</a>
+  <a href="#analyze" data-tab="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Analyze</a>
+  <a href="#drills" data-tab="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Drills</a>
+  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+</nav>
+<div id="sheetHost"></div>
+<script>
+(()=>{
+"use strict";
+// ---------- Stroke library: animation keyframes + coaching content ----------
+// Pose angles in degrees: 0 = pointing down, 90 = forward (toward the net), 180 = up, -90 = back.
+// aN/aF = near (hitting) / far arm [upper arm, forearm]; lN/lF = legs [thigh, shin].
+// turn/hip: -1..1 shoulder/hip rotation (negative = hitting side back). rt/ry = racket pitch/yaw.
+const BASE = {x:0,lean:16,turn:0,hip:0,aN:[28,112],aF:[30,108],lN:[30,-12],lF:[22,-16],rt:80,ry:0,lift:0};
+
+// check specs: [id, params]. Distances in metres, angles in degrees (measured on 3D pose).
+const STROKES = [
+{
+ id:'ready', name:'Ready position & split step', short:'Ready', group:'Basics', dur:3.2, net:235,
+ why:'Every good shot starts here. A low, balanced stance with the racket up lets you react early, and a small split step as your opponent hits loads your legs for the first step.',
+ keys:[
+  [0,{}],[.2,{}],
+  [.34,{lift:12,lean:12,lN:[16,-6],lF:[10,-10]}],
+  [.42,{lift:0,lean:18,lN:[36,-16],lF:[16,-26]}],
+  [.6,{turn:-.6,hip:-.4,aN:[-25,140],aF:[60,92],rt:75,ry:150,lN:[30,-10],lF:[-18,-30],x:-4}],
+  [.8,BASE],[1,BASE]],
+ ball:[[.3,430,110],[.62,150,70]],
+ phases:[
+  [0,'Ready','Racket head up at chest height, both hands on it, knees soft, weight on the balls of your feet.','racket'],
+  [.3,'Split step','As your opponent hits, make a small hop so you land the moment you read the ball.','feet'],
+  [.42,'Land wide','Land on the balls of your feet, slightly wider than your shoulders, knees bent.','knees'],
+  [.56,'First move','Turn your shoulders toward the ball side straight away: the turn is your first move.','racket'],
+  [.78,'Recover','Back to ready after every shot.','racket']],
+ mistakes:[
+  ['Racket drops below the waist between shots','Keep the racket head up in front of your chest so volleys and blocks are already half-prepared.'],
+  ['Standing tall with straight legs','Sit slightly into your legs; straight legs make your first step slow.'],
+  ['Split step too late (after the ball crosses the net)','Hop as your opponent makes contact, not when the ball arrives.']],
+ film:'Film from the front or the side, whole body in frame. Shadow 6–10 split steps, or film a real rally from behind the glass.',
+ checks:[['readyKnee'],['readyStance'],['readyHands'],['splitCount']],
+ drills:['split','mix']
+},
+{
+ id:'forehand', name:'Forehand', short:'Forehand', group:'Groundstrokes', dur:2.6, net:235,
+ why:'Your bread-and-butter shot from the back of the court. In padel it is compact and controlled: early turn, hit in front, low body, short finish toward the target.',
+ keys:[
+  [0,{}],
+  [.2,{lean:12,turn:-.85,hip:-.4,aN:[-40,-130],aF:[75,92],rt:70,ry:170,lN:[24,-14],lF:[-6,-20]}],
+  [.38,{x:6,lean:18,turn:-.75,hip:-.25,aN:[-48,-100],aF:[70,90],rt:30,ry:175,lN:[40,2],lF:[-25,-30]}],
+  [.52,{x:10,lean:20,turn:-.3,hip:.1,aN:[-28,-20],aF:[45,60],rt:15,ry:140,lN:[42,4],lF:[-24,-34]}],
+  [.6,{x:12,lean:18,turn:.15,hip:.35,aN:[18,72],aF:[20,40],rt:5,ry:70,lN:[40,-2],lF:[-24,-48]}],
+  [.76,{x:14,lean:14,turn:.85,hip:.5,aN:[80,135],aF:[-10,30],rt:65,ry:-40,lN:[34,-6],lF:[-14,-24]}],
+  [.94,BASE],[1,BASE]],
+ ball:[[0,430,120],[.2,250,80],[.4,120,30],[.48,80,0],[.6,'c'],[.78,300,95],[.95,470,130]],
+ phases:[
+  [0,'Ready','Racket up in front, knees soft.','racket'],
+  [.16,'Turn','Turn your shoulders early, racket back at shoulder height. Free hand points at the ball.','racket'],
+  [.34,'Step & load','Step in with your front foot and sit into your legs.','knees'],
+  [.5,'Swing','Swing forward from the body, not the wrist.','racket'],
+  [.57,'Contact','Meet the ball in front of your front foot, between knee and waist, wrist firm.','contact'],
+  [.7,'Finish','Finish toward the target, racket ending near the opposite shoulder.','racket'],
+  [.9,'Recover','Back to ready.','racket']],
+ mistakes:[
+  ['Late preparation: racket goes back as the ball bounces','Turn as soon as you see the ball is coming to your forehand side.'],
+  ['Hitting with straight legs','Bend your knees so your eyes come down toward the ball height.'],
+  ['Contact beside or behind your body','Step in and meet the ball ahead of your front foot.'],
+  ['Big tennis swing or a flicky wrist','Keep it compact and firm; padel rewards control over power from the back.']],
+ film:'Side view: phone at hip height, 4–6 m to your side, whole body and racket in frame. Hit 3–6 forehands per clip.',
+ checks:[['knee',{good:150,close:162}],['ahead'],['height',{lo:-.45,hi:.3,cLo:-.6,cHi:.45}],['elbow',{lo:105,hi:168,cLo:85,cHi:178}],['turn'],['cross'],['head']],
+ drills:['fh','wall']
+},
+{
+ id:'backhand', name:'Backhand', short:'Backhand', group:'Groundstrokes', dur:2.6, net:235,
+ why:'Usually hit one-handed in padel. The free hand on the throat turns your shoulders, and an extended arm meets the ball well in front of your front foot.',
+ keys:[
+  [0,{}],
+  [.2,{lean:12,turn:.85,hip:.45,aN:[-20,-100],aF:[-30,-95],rt:70,ry:175,lN:[22,-12],lF:[-4,-18]}],
+  [.38,{x:6,lean:18,turn:.7,hip:.3,aN:[-25,-80],aF:[-30,-75],rt:35,ry:175,lN:[40,2],lF:[-25,-30]}],
+  [.52,{x:10,lean:20,turn:.4,hip:.15,aN:[-5,30],aF:[-40,-60],rt:10,ry:130,lN:[42,4],lF:[-24,-34]}],
+  [.6,{x:12,lean:16,turn:.2,hip:.1,aN:[45,75],aF:[-55,-70],rt:3,ry:60,lN:[40,-2],lF:[-24,-48]}],
+  [.76,{x:14,lean:12,turn:-.1,hip:0,aN:[105,125],aF:[-75,-80],rt:70,ry:-30,lN:[34,-6],lF:[-14,-24]}],
+  [.94,BASE],[1,BASE]],
+ ball:[[0,430,120],[.2,250,80],[.4,120,30],[.48,80,0],[.6,'c'],[.78,300,95],[.95,470,130]],
+ phases:[
+  [0,'Ready','Racket up in front, knees soft.','racket'],
+  [.16,'Turn','Both hands take the racket back: free hand on the throat turns your shoulders.','racket'],
+  [.34,'Step & load','Step across with the front foot and bend your knees.','knees'],
+  [.5,'Swing','Let go with the free hand and swing from the shoulder.','racket'],
+  [.57,'Contact','Arm nearly straight, contact well in front of your front foot.','contact'],
+  [.7,'Finish','Finish toward the target; free arm goes back for balance.','free'],
+  [.9,'Recover','Back to ready.','racket']],
+ mistakes:[
+  ['Taking the racket back with one hand only','Use the free hand on the throat; it guarantees the shoulder turn.'],
+  ['Letting the ball get beside you','Contact is even further in front than on the forehand.'],
+  ['Bent, collapsing elbow at contact','Keep the hitting arm long and firm through the ball.']],
+ film:'Side view, phone at hip height 4–6 m away. Hit 3–6 backhands per clip.',
+ checks:[['knee',{good:150,close:162}],['ahead'],['hands'],['elbow',{lo:130,hi:180,cLo:112,cHi:180}],['height',{lo:-.45,hi:.3,cLo:-.6,cHi:.45}],['turn'],['head']],
+ drills:['bh','wall']
+},
+{
+ id:'fvolley', name:'Forehand volley', short:'FH volley', group:'At the net', dur:2.2, net:190,
+ why:'At the net you block and punch, you do not swing. Racket up early, short take-back, contact in front, then straight back to ready.',
+ keys:[
+  [0,{}],
+  [.12,{lift:8,lean:14,lN:[20,-8],lF:[12,-14]}],
+  [.24,{lift:0,lean:16,turn:-.45,hip:-.2,aN:[-35,140],aF:[60,95],rt:75,ry:160,lN:[28,-12],lF:[10,-22]}],
+  [.42,{x:10,lean:20,turn:-.05,hip:.05,aN:[40,95],aF:[40,70],rt:35,ry:60,lN:[42,4],lF:[-18,-30]}],
+  [.54,{x:12,aN:[45,90],rt:25,ry:40}],
+  [.76,BASE],[1,BASE]],
+ ball:[[0,420,150],[.2,260,135],[.42,'c'],[.6,330,150],[.75,470,170]],
+ phases:[
+  [0,'Ready','Racket head up at chest height.','racket'],
+  [.1,'Split','Small split step as the opponent hits.','feet'],
+  [.22,'Set','Short turn, racket up beside you, never behind your shoulder.','racket'],
+  [.38,'Punch','Step with the opposite foot and punch through the ball in front, wrist firm.','contact'],
+  [.52,'Hold','Short finish: freeze the racket in front of you.','racket'],
+  [.72,'Recover','Straight back to ready.','racket']],
+ mistakes:[
+  ['Swinging at the volley','Think "catch and push": the take-back ends beside your shoulder.'],
+  ['Racket head dropping below the wrist','Keep the head up; bend your knees for low balls instead.'],
+  ['Hitting late, beside the body','Meet it in front and step into it.']],
+ film:'Side view, closer is fine (3–4 m). Film 4–8 volleys from a feeder or against a wall.',
+ checks:[['prepHigh'],['compact'],['ahead'],['elbow',{lo:95,hi:160,cLo:80,cHi:172}],['height',{lo:-.1,hi:.55,cLo:-.35,cHi:.7}],['shortFinish'],['knee',{good:158,close:168}],['split']],
+ drills:['volley','mix']
+},
+{
+ id:'bvolley', name:'Backhand volley', short:'BH volley', group:'At the net', dur:2.2, net:190,
+ why:'Same block-and-punch idea on the other side. The free hand on the throat sets the racket, and the hitting arm punches out in front.',
+ keys:[
+  [0,{}],
+  [.12,{lift:8,lean:14,lN:[20,-8],lF:[12,-14]}],
+  [.24,{lift:0,lean:16,turn:.55,hip:.25,aN:[-20,150],aF:[-15,140],rt:75,ry:165,lN:[28,-12],lF:[10,-22]}],
+  [.42,{x:10,lean:20,turn:.1,hip:.05,aN:[50,95],aF:[-40,-60],rt:35,ry:55,lN:[42,4],lF:[-18,-30]}],
+  [.54,{x:12,aN:[55,92],rt:25,ry:40}],
+  [.76,BASE],[1,BASE]],
+ ball:[[0,420,150],[.2,260,135],[.42,'c'],[.6,330,150],[.75,470,170]],
+ phases:[
+  [0,'Ready','Racket head up at chest height.','racket'],
+  [.1,'Split','Small split step as the opponent hits.','feet'],
+  [.22,'Set','Free hand on the throat brings the racket up by your opposite shoulder.','racket'],
+  [.38,'Punch','Step across and punch out in front; free hand releases backward.','contact'],
+  [.52,'Hold','Short, firm finish.','racket'],
+  [.72,'Recover','Straight back to ready.','racket']],
+ mistakes:[
+  ['Swinging from far behind','Set the racket by your shoulder and push forward from there.'],
+  ['Soft, floppy wrist','Firm wrist, slight slice; let the ball\'s pace do the work.'],
+  ['Free hand idle','Use it to set the racket, then release it backward for balance.']],
+ film:'Side view, 3–4 m away. Film 4–8 volleys.',
+ checks:[['prepHigh'],['compact'],['ahead'],['elbow',{lo:105,hi:170,cLo:90,cHi:178}],['height',{lo:-.1,hi:.55,cLo:-.35,cHi:.7}],['shortFinish'],['knee',{good:158,close:168}],['split']],
+ drills:['volley','mix']
+},
+{
+ id:'lob', name:'Lob', short:'Lob', group:'Groundstrokes', dur:2.6, net:235,
+ why:'The most important shot in padel for taking the net back. Low to high with an open face, lifting with your legs, and a high finish.',
+ keys:[
+  [0,{}],
+  [.2,{turn:-.8,hip:-.4,aN:[-30,-110],aF:[70,90],rt:20,ry:175,lN:[30,-15],lF:[-8,-22]}],
+  [.4,{x:6,lean:22,aN:[-25,-40],rt:-5,ry:160,lN:[45,0],lF:[-28,-45]}],
+  [.56,{x:10,lean:16,turn:0,hip:.1,aN:[10,55],aF:[30,50],rt:10,ry:70}],
+  [.72,{x:12,lean:4,turn:.6,hip:.4,aN:[150,175],aF:[-10,20],rt:85,ry:20,lN:[22,-4],lF:[-10,-16]}],
+  [.92,BASE],[1,BASE]],
+ ball:[[0,430,120],[.22,200,60],[.38,90,0],[.56,'c'],[.7,200,200],[.8,330,300]],
+ phases:[
+  [0,'Ready','Racket up, knees soft.','racket'],
+  [.16,'Turn','Turn early and take the racket back low.','racket'],
+  [.36,'Get low','Bend your knees and drop the racket below the ball.','knees'],
+  [.52,'Lift','Contact in front with an open face; lift with your legs.','contact'],
+  [.68,'Finish high','Finish with the racket above your head.','racket'],
+  [.88,'Recover','Move up toward the net behind your lob.','racket']],
+ mistakes:[
+  ['Flicking it up with the wrist','Lift with the legs and shoulder; the wrist stays quiet.'],
+  ['Short finish','Finish high: the racket ends above your head.'],
+  ['Lobbing from straight legs','Bend your knees so you can swing from low to high.']],
+ film:'Side view, 4–6 m away, leave room above your head in the frame.',
+ checks:[['knee',{good:150,close:162}],['height',{lo:-.6,hi:.15,cLo:-.75,cHi:.3}],['finishHigh'],['ahead'],['head']],
+ drills:['mix','wall']
+},
+{
+ id:'bandeja', name:'Bandeja', short:'Bandeja', group:'Overheads', dur:2.8, net:235,
+ why:'The defensive overhead that keeps you at the net. Sideways, racket up early, slice the ball in front at about head height and stay balanced; it is about control, not power.',
+ keys:[
+  [0,{}],
+  [.15,{x:-10,lean:0,turn:-.9,hip:-.7,aF:[150,160],aN:[-95,175],rt:80,ry:180,lN:[10,-5],lF:[-20,-25]}],
+  [.32,{x:-18,lean:-5,aF:[160,165],aN:[-110,170],rt:95,ry:185,lN:[15,-10],lF:[-25,-20]}],
+  [.46,{x:-12,lean:8,turn:-.3,hip:-.3,aN:[150,160],aF:[40,10],rt:60,ry:60,lN:[22,-8],lF:[-18,-22]}],
+  [.6,{x:-6,lean:18,turn:.3,hip:.1,aN:[70,40],aF:[-20,-10],rt:10,ry:-20,lN:[32,-8],lF:[-14,-26]}],
+  [.82,BASE],[1,BASE]],
+ ball:[[0,260,300],[.2,120,285],[.46,'c'],[.62,330,170],[.76,470,120]],
+ phases:[
+  [0,'Ready','At the net, racket up.','racket'],
+  [.12,'Turn sideways','Turn sideways and move back with side or crossover steps.','feet'],
+  [.28,'Set','Racket up early by your head, free hand points at the ball.','free'],
+  [.43,'Contact','In front of your body at about head height; cut the ball with slice.','contact'],
+  [.56,'Through','Follow forward and across your body, staying balanced.','racket'],
+  [.78,'Recover','Close back in to the net.','racket']],
+ mistakes:[
+  ['Facing the net instead of sideways','Turn your shoulders so the free shoulder points at the net.'],
+  ['Trying to smash it','Bandeja is control: slice, deep, then retake the net.'],
+  ['Letting the ball drop behind your head','Move back early so the ball stays in front of you.']],
+ film:'Side view, landscape, 5–6 m away, with plenty of space above your head in the frame.',
+ checks:[['freeArm'],['elbowUp'],['height',{ref:'nose',lo:.05,hi:.6,cLo:-.08,cHi:.75}],['ahead'],['elbow',{lo:135,hi:180,cLo:118,cHi:180}],['turn'],['cross']],
+ drills:['bandeja','mix']
+},
+{
+ id:'vibora', name:'Víbora', short:'Víbora', group:'Overheads', dur:2.6, net:235,
+ why:'The attacking cousin of the bandeja. Contact a bit lower and further to the side with a faster arm and more side-slice, so the ball skids low off the side glass.',
+ keys:[
+  [0,{}],
+  [.15,{x:-8,lean:0,turn:-.95,hip:-.75,aF:[150,160],aN:[-100,175],rt:85,ry:185,lN:[10,-5],lF:[-20,-25]}],
+  [.32,{x:-14,lean:-6,aF:[160,165],aN:[-120,-150],rt:30,ry:200,lN:[18,-12],lF:[-24,-22]}],
+  [.46,{x:-8,lean:10,turn:-.1,hip:-.2,aN:[120,140],aF:[30,0],rt:40,ry:80,lN:[26,-8],lF:[-18,-24]}],
+  [.58,{x:-2,lean:22,turn:.55,hip:.25,aN:[40,-10],aF:[-25,-15],rt:-20,ry:-40,lN:[34,-8],lF:[-14,-28]}],
+  [.82,BASE],[1,BASE]],
+ ball:[[0,260,290],[.2,120,260],[.46,'c'],[.6,330,120],[.72,470,70]],
+ phases:[
+  [0,'Ready','At the net, racket up.','racket'],
+  [.12,'Turn sideways','Sideways early, free hand up.','free'],
+  [.28,'Load','Racket drops a little behind for speed.','racket'],
+  [.43,'Contact','To the side, around head height, brushing the side of the ball.','contact'],
+  [.55,'Through','Fast arm, finish down and across your body.','racket'],
+  [.78,'Recover','Back to the net.','racket']],
+ mistakes:[
+  ['Hitting it flat like a smash','Brush across the ball for side-slice; it should skid, not bounce up.'],
+  ['Contact too far behind','Keep it in front and to the side.'],
+  ['Going for it from deep in the court','Choose the víbora when the lob is not too deep; otherwise play a bandeja.']],
+ film:'Side view, landscape, 5–6 m away, space above your head.',
+ checks:[['freeArm'],['height',{ref:'shoulder',lo:.12,hi:.6,cLo:-.02,cHi:.75}],['ahead'],['elbow',{lo:125,hi:180,cLo:108,cHi:180}],['turn'],['cross'],['speed']],
+ drills:['bandeja','mix']
+},
+{
+ id:'smash', name:'Smash', short:'Smash', group:'Overheads', dur:2.8, net:235,
+ why:'For short lobs. Sideways, point at the ball, drop the racket behind your back and hit up at the highest point you can reach, in front of you.',
+ keys:[
+  [0,{}],
+  [.15,{x:-12,lean:-5,turn:-.95,hip:-.8,aF:[165,170],aN:[-100,175],rt:90,ry:190,lN:[8,-8],lF:[-22,-24]}],
+  [.33,{lean:-10,aN:[-160,-10],rt:-80,ry:180,lN:[30,-15],lF:[-10,-35]}],
+  [.47,{lift:22,lean:6,turn:-.1,hip:-.3,aN:[165,172],aF:[30,10],rt:70,ry:20,lN:[10,-5],lF:[-5,-10]}],
+  [.6,{lift:0,lean:22,turn:.6,hip:.3,aN:[60,40],aF:[-20,-10],rt:-30,ry:-30,lN:[35,-8],lF:[-15,-30]}],
+  [.85,BASE],[1,BASE]],
+ ball:[[0,240,300],[.2,110,290],[.47,'c'],[.58,330,150],[.66,470,40]],
+ phases:[
+  [0,'Ready','At the net, racket up.','racket'],
+  [.12,'Turn & point','Turn sideways and point your free hand at the ball.','free'],
+  [.3,'Racket drop','Elbow high, racket drops behind your back; knees load.','racket'],
+  [.44,'Contact','Explode up, full extension, contact at the highest point in front.','contact'],
+  [.56,'Finish','Racket comes down across your body.','racket'],
+  [.8,'Recover','Back to ready.','racket']],
+ mistakes:[
+  ['Letting the ball drop to head height','Hit at full stretch; the higher the contact, the steeper the angle.'],
+  ['Free arm down','Point at the ball: it keeps you sideways and aims the shot.'],
+  ['Smashing from too deep','From behind the service line, choose a bandeja instead.']],
+ film:'Side view, landscape, 5–6 m away, lots of space above your head.',
+ checks:[['freeArm'],['elbowUp'],['height',{ref:'nose',lo:.3,hi:1.2,cLo:.12,cHi:1.3}],['elbow',{lo:158,hi:180,cLo:142,cHi:180}],['ahead'],['finishLow'],['turn']],
+ drills:['smash','mix']
+},
+{
+ id:'serve', name:'Serve', short:'Serve', group:'Serve & walls', dur:3,
+ net:235,
+ why:'Underhand, after one bounce, struck at or below waist height. A reliable serve is about rhythm, placement and following it in to the net.',
+ keys:[
+  [0,{turn:-.8,hip:-.6,lean:10,aF:[60,80],aN:[20,140],rt:80,ry:30,lN:[20,-10],lF:[-12,-16]}],
+  [.18,{aF:[45,60],aN:[-40,-110],rt:40,ry:175}],
+  [.38,{lean:16,aN:[-50,-100],lN:[32,-10],lF:[-15,-30]}],
+  [.52,{x:6,turn:-.2,hip:-.1,aN:[15,50],aF:[30,40],rt:0,ry:60}],
+  [.68,{x:12,turn:.5,hip:.3,aN:[80,120],aF:[-10,20],rt:60,ry:-20,lN:[38,0],lF:[-20,-30]}],
+  [.86,{...BASE,x:34}],
+  [1,{x:0,turn:-.8,hip:-.6,lean:10,aF:[60,80],aN:[20,140],rt:80,ry:30,lN:[20,-10],lF:[-12,-16],lift:0}]],
+ ball:[[0,'h'],[.14,'h'],[.3,48,0],[.52,'c'],[.7,260,80],[.86,470,110]],
+ phases:[
+  [0,'Set up','Side-on behind the service line, ball in the free hand at waist height.','free'],
+  [.14,'Drop','Drop the ball beside and slightly in front of your front foot.','racket'],
+  [.34,'Load','Short take-back, knees bent.','knees'],
+  [.5,'Contact','At or below waist height after the bounce: this is the rule.','contact'],
+  [.64,'Finish','Swing through toward the target.','racket'],
+  [.8,'Follow it in','Move up to the net behind your serve.','feet']],
+ mistakes:[
+  ['Contact above the waist','Fault. Let the ball drop to hip height or lower before you hit.'],
+  ['Rushing the bounce','Same routine every time: set, bounce, breathe, serve.'],
+  ['Staying back after serving','Follow your serve in toward the net.']],
+ film:'Side view, phone at hip height, 4–5 m away, so your hip and the ball are both visible.',
+ checks:[['serveHeight'],['knee',{good:160,close:170}],['ahead'],['elbow',{lo:115,hi:178,cLo:100,cHi:180}],['head']],
+ drills:['serve']
+},
+{
+ id:'backwall', name:'Back-wall forehand', short:'Off the wall', group:'Serve & walls', dur:3.2, net:235, wall:true,
+ why:'The ball bounces and comes off the back glass. Turn early, give it space, let it come off the wall and drop, then move forward with it and hit in front.',
+ keys:[
+  [0,{x:-20}],
+  [.15,{x:-32,turn:-.85,hip:-.5,aN:[-40,-130],aF:[60,90],rt:70,ry:175,lN:[20,-12],lF:[-10,-20]}],
+  [.36,{x:-32,lean:14,lN:[30,-12],lF:[-14,-26]}],
+  [.5,{x:-5,lN:[34,-6],lF:[-18,-28]}],
+  [.62,{x:8,lean:20,aN:[-30,-60],rt:15,ry:160,lN:[42,2],lF:[-26,-40]}],
+  [.7,{x:12,lean:18,turn:.1,hip:.3,aN:[12,60],aF:[20,40],rt:5,ry:70,lN:[42,-2],lF:[-26,-48]}],
+  [.84,{x:14,lean:12,turn:.7,hip:.5,aN:[90,140],aF:[-10,30],rt:70,ry:-30,lN:[30,-6],lF:[-12,-22]}],
+  [.96,{...BASE,x:-20}],[1,{...BASE,x:-20}]],
+ ball:[[0,430,130],[.2,40,0],[.33,-96,95],[.5,0,55],[.6,40,25],[.7,'c'],[.85,300,150],[.98,470,220]],
+ phases:[
+  [0,'Read it','See the ball will pass you and reach the glass.','racket'],
+  [.12,'Turn early','Turn side-on and move away from the glass to give yourself room.','feet'],
+  [.32,'Wait','Let it come off the wall. Patience.','racket'],
+  [.46,'Move with it','Follow the ball out from the glass with small steps.','feet'],
+  [.6,'Contact','Get low and hit in front as the ball drops.','contact'],
+  [.78,'Finish','Smooth finish, usually a lob or a controlled drive.','racket']],
+ mistakes:[
+  ['Standing too close to the glass','Move away early; you need space for the swing.'],
+  ['Hitting it as it comes off the wall','Wait for it to drop to waist height or lower.'],
+  ['Turning late','Turn as soon as you see it will pass you.']],
+ film:'Side view from the side glass, include the back wall, 5–6 m away.',
+ checks:[['knee',{good:150,close:162}],['ahead'],['height',{lo:-.6,hi:.2,cLo:-.75,cHi:.35}],['turn'],['cross'],['head']],
+ drills:['wall','mix']
+}];
+
+// ---------- Drills (audio guided). Each rep is a list of [secondsIntoRep, words]. ----------
+const DRILLS = [
+ {id:'split', name:'Split-step timing', stroke:'ready', desc:'A beep is your opponent hitting. Split on the beep, react to the call, shadow the shot, recover.', rep:()=>[[0,'beep'],[.05,'Split'],[.9,pick(['Forehand','Backhand'])],[2.3,'Recover']], len:[4.2,3.4,2.8]},
+ {id:'fh', name:'Shadow forehands', stroke:'forehand', desc:'Slow, perfect forehands with a cue on every phase. Use a mirror or film yourself.', rep:()=>[[0,'Turn'],[1,'Step'],[1.7,'Hit in front'],[2.4,'Finish']], len:[4.4,3.6,3]},
+ {id:'bh', name:'Shadow backhands', stroke:'backhand', desc:'Free hand on the throat, turn, step, hit in front, finish.', rep:()=>[[0,'Hands together, turn'],[1.2,'Step'],[1.9,'Hit in front'],[2.6,'Finish']], len:[4.6,3.8,3.2]},
+ {id:'volley', name:'Volley punches', stroke:'fvolley', desc:'Fast reactions at the net. Split, punch the side that is called, back to ready.', rep:()=>[[0,'Split'],[.6,pick(['Forehand volley','Backhand volley'])],[1.6,'Ready']], len:[3.2,2.5,2]},
+ {id:'bandeja', name:'Bandeja shadow', stroke:'bandeja', desc:'Sideways, free hand up, racket up, cut forward, close the net.', rep:()=>[[0,'Turn sideways'],[1,'Free hand up'],[1.9,'Racket up'],[2.8,'Cut it forward'],[3.8,'Back to the net']], len:[6.4,5.4,4.6]},
+ {id:'smash', name:'Smash shadow', stroke:'smash', desc:'Turn and point, racket drop, up and hit, recover.', rep:()=>[[0,'Turn and point'],[1.1,'Racket drop'],[2,'Up and hit'],[2.9,'Recover']], len:[5.4,4.6,3.8]},
+ {id:'serve', name:'Serve routine', stroke:'serve', desc:'Same routine every serve. Have balls ready; the voice keeps your rhythm.', rep:()=>[[0,'Side-on'],[1.4,'Bounce'],[2.6,'Below the waist'],[3.6,'Follow it in']], len:[7.5,6.4,5.4]},
+ {id:'mix', name:'Reaction mix', stroke:'ready', desc:'Random calls across the court. Split on the beep, shadow whatever is called.', rep:()=>[[0,'beep'],[.05,'Split'],[.75,pick(['Forehand','Backhand','Forehand volley','Backhand volley','Bandeja','Lob','Smash'])],[2.4,'Recover']], len:[4.6,3.6,3]},
+ {id:'wall', name:'Wall rally', stroke:'forehand', desc:'With a ball against a wall: rally for the whole block while cues remind you of the basics.', block:true, cues:['Turn early','Hit it in front','Bend your knees','Finish to the target','Racket up between shots','Small steps'], len:[60,45,30]}
+];
+const AUTO={id:'auto',name:'Auto-detect',short:'Auto',group:'',dur:2.6,net:235,why:'',keys:[[0,{}],[1,{}]],ball:[],phases:[[0,'Ready','','racket']],mistakes:[],checks:[],drills:[],
+ film:'Film from the side, phone at hip height, 4–6 m away, whole body in frame. Hit or shadow any mix of shots: each swing is recognised and graded against its own stroke.'};
+const PLURAL={forehand:['forehand','forehands'],backhand:['backhand','backhands'],fvolley:['forehand volley','forehand volleys'],bvolley:['backhand volley','backhand volleys'],lob:['lob','lobs'],bandeja:['bandeja','bandejas'],vibora:['víbora','víboras'],smash:['smash','smashes'],serve:['serve','serves'],backwall:['back-wall shot','back-wall shots'],ready:['ready position','ready positions']};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+// ---------- Animated figure: forward kinematics + court scene renderer ----------
+const FIG = {T:56,SD:5,NH:17,HR:11,UA:32,FA:29,TH:44,SH:43,FT:15,HL:5,SW:9,HW:7,RH:15,RL:15,RW:12.5,ANK:6};
+const RAD = Math.PI/180;
+const vec = (a,len)=>[Math.sin(a*RAD)*len,-Math.cos(a*RAD)*len];
+const addv = (a,b)=>[a[0]+b[0],a[1]+b[1]];
+const lerp = (a,b,u)=>a+(b-a)*u;
+const lerpA = (a,b,u)=>{const d=((b-a)%360+540)%360-180;return a+d*u};
+const ease = u=>u*u*(3-2*u);
+
+const CH=[['x'],['lean'],['turn'],['hip'],['lift'],['aN',0,1],['aN',1,1],['aF',0,1],['aF',1,1],['lN',0,1],['lN',1,1],['lF',0,1],['lF',1,1],['rt',null,1],['ry',null,1]];
+function prepStroke(S){
+  if(S._keys) return S;
+  let prev={...BASE};
+  S._keys=S.keys.map(([t,p])=>{const full={...prev,...p}; prev=full; return {t,p:full};});
+  const K=S._keys, n=K.length;
+  S._ch=CH.map(([k,i,ang])=>{
+    const raw=K.map(q=>i==null?q.p[k]:q.p[k][i]), v=[raw[0]];
+    for(let j=1;j<n;j++){ let x=raw[j]; if(ang){ while(x-v[j-1]>180)x-=360; while(x-v[j-1]<-180)x+=360; } v.push(x); }
+    const cyc=Math.abs(((v[n-1]-v[0])%360+360)%360)<1e-6||Math.abs(v[n-1]-v[0])<1e-6, off=v[n-1]-v[0];
+    const V=j=>j<0?(cyc?v[n-1+j]-off:v[0]):j>n-1?(cyc?v[j-(n-1)]+off:v[n-1]):v[j];
+    const T=j=>j<0?(cyc?K[n-1+j].t-1:K[0].t-1):j>n-1?(cyc?K[j-(n-1)].t+1:K[n-1].t+1):K[j].t;
+    const m=v.map((x,j)=>{ const d0=x-V(j-1), d1=V(j+1)-x; if(Math.abs(d0)<1e-6||Math.abs(d1)<1e-6||d0*d1<0) return 0;
+      const sl=(V(j+1)-V(j-1))/(T(j+1)-T(j-1)), lim=3*Math.min(Math.abs(d0/(x===V(j-1)?1:(T(j)-T(j-1)))),Math.abs(d1/(T(j+1)-T(j))));
+      return Math.sign(sl)*Math.min(Math.abs(sl),lim); });
+    return {k,i,v,m};
+  });
+  return S;
+}
+function poseAt(S,t){
+  const K=prepStroke(S)._keys, n=K.length; let j=0;
+  if(t<=K[0].t) j=0; else if(t>=K[n-1].t) j=n-2; else while(j<n-2&&t>K[j+1].t) j++;
+  const t0=K[j].t, t1=K[j+1].t, h=Math.max(1e-6,t1-t0), u=Math.max(0,Math.min(1,(t-t0)/h));
+  const h00=2*u*u*u-3*u*u+1, h10=u*u*u-2*u*u+u, h01=-2*u*u*u+3*u*u, h11=u*u*u-u*u;
+  const o={aN:[0,0],aF:[0,0],lN:[0,0],lF:[0,0]};
+  for(const c of S._ch){ const x=h00*c.v[j]+h10*h*c.m[j]+h01*c.v[j+1]+h11*h*c.m[j+1]; if(c.i==null) o[c.k]=x; else o[c.k][c.i]=x; }
+  return o;
+}
+function solve(p){
+  const L=FIG, J={};
+  const hN=[p.x+p.hip*L.HW,0], hF=[p.x-p.hip*L.HW,0];
+  const kN=addv(hN,vec(p.lN[0],L.TH)), aN=addv(kN,vec(p.lN[1],L.SH));
+  const kF=addv(hF,vec(p.lF[0],L.TH)), aF=addv(kF,vec(p.lF[1],L.SH));
+  const dy = L.ANK + p.lift - Math.min(aN[1],aF[1]);
+  const up = q=>[q[0],q[1]+dy];
+  J.hN=up(hN); J.hF=up(hF); J.kN=up(kN); J.kF=up(kF); J.aN=up(aN); J.aF=up(aF);
+  J.pel=[p.x,dy];
+  const tor=[Math.sin(p.lean*RAD),Math.cos(p.lean*RAD)];
+  J.neck=[J.pel[0]+tor[0]*L.T, J.pel[1]+tor[1]*L.T];
+  const sc=[J.neck[0]-tor[0]*L.SD, J.neck[1]-tor[1]*L.SD];
+  J.sN=[sc[0]+p.turn*L.SW,sc[1]]; J.sF=[sc[0]-p.turn*L.SW,sc[1]];
+  J.head=[J.neck[0]+tor[0]*L.NH, J.neck[1]+tor[1]*L.NH];
+  J.eN=addv(J.sN,vec(p.aN[0],L.UA)); J.wN=addv(J.eN,vec(p.aN[1],L.FA));
+  J.eF=addv(J.sF,vec(p.aF[0],L.UA)); J.wF=addv(J.eF,vec(p.aF[1],L.FA));
+  for(const s of ['N','F']){ const a=J['a'+s]; J['toe'+s]=[a[0]+L.FT,a[1]-L.ANK+1]; J['heel'+s]=[a[0]-L.HL,a[1]-L.ANK+1]; }
+  const d=[Math.cos(p.rt*RAD)*Math.cos(p.ry*RAD), Math.sin(p.rt*RAD)];
+  const len=Math.hypot(d[0],d[1]);
+  J.rEnd=[J.wN[0]+d[0]*L.RH, J.wN[1]+d[1]*L.RH];
+  J.rHead=[J.wN[0]+d[0]*(L.RH+L.RL), J.wN[1]+d[1]*(L.RH+L.RL)];
+  J.rLen=len; J.rAng=len>.15?Math.atan2(d[1],d[0]):0;
+  return J;
+}
+function ballAt(S,t){
+  const B=S.ball; if(!B||!B.length||t<B[0][0]||t>B[B.length-1][0]) return null;
+  const res=(k,tt)=>{ if(k[1]==='c') return solve(poseAt(S,tt)).rHead; if(k[1]==='h'){const w=solve(poseAt(S,tt)).wF;return [w[0]+3,w[1]+5];} return [k[1],k[2]]; };
+  for(let i=0;i<B.length-1;i++){
+    const a=B[i], b=B[i+1];
+    if(t<=b[0]){
+      if(a[1]==='h'&&b[1]==='h') return res(a,t);
+      const u=(t-a[0])/Math.max(1e-6,b[0]-a[0]), A=res(a,a[0]), Bp=res(b,b[0]);
+      return [lerp(A[0],Bp[0],u), lerp(A[1],Bp[1],u)];
+    }
+  }
+  return res(B[B.length-1],t);
+}
+let _colors=null;
+function cssVars(){
+  if(_colors) return _colors;
+  const probe=document.createElement('span'); probe.style.display='none'; document.body.appendChild(probe);
+  const g=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color;};
+  _colors={sky1:g('--sky1'),sky2:g('--sky2'),floor:g('--court'),floor2:g('--court2'),fig:g('--fig'),fig2:g('--fig2'),ball:g('--ball'),racket:g('--racket'),glass:g('--glass'),mark:g('--ball')};
+  probe.remove(); return _colors;
+}
+try{ new MutationObserver(()=>{_colors=null;}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']}); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{_colors=null;}); }catch(e){}
+// Draw a stroke frame into a canvas. opts: {t, phaseMark, trail, compact}
+function drawStage(cv,S,t,opts={}){
+  const ctx=cv.getContext('2d'), dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.clientWidth, H=cv.clientHeight; if(!W||!H) return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const C=opts.colors||cssVars();
+  const vx0=opts.compact?-75:(S.wall?-142:-92), vx1=opts.compact?165:vx0+352, vy0=-16, vy1=opts.compact?285:300;
+  const s=Math.min(W/(vx1-vx0),H/(vy1-vy0));
+  const ox=(W-(vx1-vx0)*s)/2 - vx0*s, oy=H+vy0*s;
+  const X=x=>ox+x*s, Y=y=>oy-y*s;
+  // sky
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,C.sky1); g.addColorStop(1,C.sky2);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // back glass
+  if(!opts.compact){
+    ctx.fillStyle=C.glass; ctx.fillRect(X(-160),0,X(-100)-X(-160),Y(0));
+    ctx.strokeStyle=C.fig2; ctx.globalAlpha=.55; ctx.lineWidth=Math.max(1.5,2.2*s);
+    ctx.beginPath(); ctx.moveTo(X(-100),Y(0)); ctx.lineTo(X(-100),0); ctx.stroke();
+    ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X(-140),Y(200)); ctx.lineTo(X(-100),Y(200)); ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // floor
+  ctx.fillStyle=C.floor; ctx.fillRect(0,Y(0),W,H-Y(0));
+  ctx.fillStyle=C.floor2; ctx.fillRect(0,Y(-9),W,H-Y(-9));
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  if(!opts.compact){ const sl=(S.net||235)-150; ctx.fillRect(X(sl),Y(0),Math.max(2,2.5*s),Y(-9)-Y(0)); }
+  // net
+  if(!opts.compact){
+    const nx=S.net||235;
+    ctx.fillStyle=C.fig2; ctx.globalAlpha=.5; ctx.fillRect(X(nx-3),Y(88),6*s,88*s); ctx.globalAlpha=1;
+    ctx.strokeStyle=C.fig2; ctx.lineWidth=1; ctx.globalAlpha=.6;
+    for(let y=8;y<88;y+=10){ctx.beginPath();ctx.moveTo(X(nx-3),Y(y));ctx.lineTo(X(nx+3),Y(y));ctx.stroke();}
+    ctx.globalAlpha=1; ctx.fillStyle='#ffffff'; ctx.fillRect(X(nx-4),Y(92),8*s,5*s);
+    ctx.fillStyle=C.fig; ctx.fillRect(X(nx+3),Y(96),3*s,96*s);
+  }
+  const P=poseAt(S,t), J=solve(P);
+  // shadow
+  ctx.fillStyle='rgba(0,0,20,.22)'; ctx.beginPath();
+  ctx.ellipse(X(J.pel[0]+6),Y(0)+2,Math.max(8,(34-P.lift*.6)*s),Math.max(2,4*s),0,0,7); ctx.fill();
+  // racket trail
+  if(opts.trail!==false){
+    ctx.lineCap='round';
+    for(let k=1;k<=10;k++){
+      const ta=t-k*.011, tb=t-(k-1)*.011; if(ta<0) break;
+      const a=solve(poseAt(S,ta)).rHead, b=solve(poseAt(S,tb)).rHead;
+      ctx.strokeStyle=C.mark; ctx.globalAlpha=.55*(1-k/11); ctx.lineWidth=Math.max(2,6*s*(1-k/14));
+      ctx.beginPath(); ctx.moveTo(X(a[0]),Y(a[1])); ctx.lineTo(X(b[0]),Y(b[1])); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  const limb=(pts,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w*s;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));for(const q of pts.slice(1))ctx.lineTo(X(q[0]),Y(q[1]));ctx.stroke();};
+  // far side
+  limb([J.hF,J.kF,J.aF],C.fig2,8.5); limb([J.heelF,J.toeF],C.fig2,6);
+  limb([J.sF,J.eF,J.wF],C.fig2,7);
+  // torso + head
+  ctx.fillStyle=C.fig; ctx.strokeStyle=C.fig; ctx.lineWidth=13*s; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(X(J.sN[0]),Y(J.sN[1])); ctx.lineTo(X(J.sF[0]),Y(J.sF[1])); ctx.lineTo(X(J.hF[0]),Y(J.hF[1]+3)); ctx.lineTo(X(J.hN[0]),Y(J.hN[1]+3)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  limb([J.neck,[J.head[0],J.head[1]-4]],C.fig,7);
+  ctx.beginPath(); ctx.arc(X(J.head[0]),Y(J.head[1]),FIG.HR*s,0,7); ctx.fill();
+  ctx.fillStyle=C.mark; ctx.beginPath(); ctx.ellipse(X(J.head[0]+7),Y(J.head[1]+4),5*s,2.2*s,-.15,0,7); ctx.fill(); // visor shows facing
+  // near leg
+  limb([J.hN,J.kN,J.aN],C.fig,9); limb([J.heelN,J.toeN],C.fig,6.5);
+  // ball (behind racket)
+  const bp=ballAt(S,t);
+  // near arm + racket
+  limb([J.sN,J.eN,J.wN],C.fig,7.5);
+  ctx.strokeStyle=C.fig; ctx.lineWidth=4.5*s; ctx.beginPath(); ctx.moveTo(X(J.wN[0]),Y(J.wN[1])); ctx.lineTo(X(J.rEnd[0]),Y(J.rEnd[1])); ctx.stroke();
+  ctx.save(); ctx.translate(X(J.rHead[0]),Y(J.rHead[1])); ctx.rotate(-J.rAng);
+  const ra=Math.max(FIG.RL*.28,FIG.RL*J.rLen)*s, rb=FIG.RW*s;
+  ctx.fillStyle=C.racket; ctx.strokeStyle=C.fig; ctx.lineWidth=2.6*s;
+  ctx.beginPath(); ctx.ellipse(0,0,ra,rb,0,0,7); ctx.fill(); ctx.stroke();
+  if(J.rLen>.55){ctx.fillStyle=C.fig2; for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(i*ra*.42,j*rb*.42,Math.max(.8,1.1*s),0,7);ctx.fill();}}
+  ctx.restore();
+  ctx.fillStyle=C.fig; ctx.beginPath(); ctx.arc(X(J.wN[0]),Y(J.wN[1]),4.2*s,0,7); ctx.fill();
+  if(bp){
+    ctx.fillStyle=C.ball; ctx.strokeStyle='rgba(40,50,0,.6)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(X(bp[0]),Y(bp[1]),Math.max(3,4.2*s),0,7); ctx.fill(); ctx.stroke();
+    if(bp[1]<6){ctx.fillStyle='rgba(0,0,20,.18)';ctx.beginPath();ctx.ellipse(X(bp[0]),Y(0)+1,5*s,1.6*s,0,0,7);ctx.fill();}
+  }
+  // phase highlight
+  const m=opts.phaseMark;
+  if(m){
+    const pts = m==='knees'?[J.kN,J.kF]: m==='feet'?[J.aN,J.aF]: m==='free'?[J.wF]: [J.rHead];
+    const pulse=.5+.5*Math.sin(performance.now()/180);
+    ctx.strokeStyle=C.mark; ctx.lineWidth=Math.max(2,3*s);
+    for(const q of pts){ctx.globalAlpha=.55+.45*pulse; ctx.beginPath(); ctx.arc(X(q[0]),Y(q[1]),(m==='contact'?22:15)*s,0,7); ctx.stroke();}
+    ctx.globalAlpha=1;
+  }
+}
+
+// ---------- Pose engine (MediaPipe) + swing analysis ----------
+// Outside the Claude viewer the page loads Google's MediaPipe engine and pose model from their official hosts at run time.
+const Engine = {vision:null, lm:{}, ts:0};
+const MP_CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0';
+const MP_MODEL={lite:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',full:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'};
+async function getLandmarker(kind){
+  if(Engine.lm[kind]) return Engine.lm[kind];
+  if(!Engine.vision) Engine.vision = await import(MP_CDN+'/vision_bundle.mjs');
+  const fileset={wasmLoaderPath:MP_CDN+'/wasm/vision_wasm_internal.js', wasmBinaryPath:MP_CDN+'/wasm/vision_wasm_internal.wasm'};
+  const mk=d=>Engine.vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:MP_MODEL[kind],delegate:d},runningMode:'VIDEO',numPoses:3,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  let lm; try{ lm=await mk('GPU'); }catch(e){ console.warn('GPU delegate unavailable, using CPU',e); lm=await mk('CPU'); }
+  Engine.lm[kind]=lm; return lm;
+}
+// Follow one player when several people are in view: stay with whoever is nearest to where the player was; start with the biggest person in frame.
+function resetTrack(){ Engine.track=null; Engine.lost=0; }
+function pickPose(Ls,vw,vh){
+  if(!Ls||!Ls.length) return -1;
+  const info=Ls.map(l=>{ let y0=1,y1=0; for(const q of l){ if(q.y<y0)y0=q.y; if(q.y>y1)y1=q.y; } return {x:(l[23].x+l[24].x)/2*vw,y:(l[23].y+l[24].y)/2*vh,h:Math.max(1,(y1-y0)*vh)}; });
+  let k=0;
+  if(Engine.track&&Engine.lost<15){
+    let bd=1e9; info.forEach((q,i)=>{ const d=Math.hypot(q.x-Engine.track.x,q.y-Engine.track.y)/Engine.track.h; if(d<bd){bd=d;k=i;} });
+    if(bd>.9){ Engine.lost++; return -1; }
+  } else info.forEach((q,i)=>{ if(q.h>info[k].h) k=i; });
+  Engine.lost=0; Engine.track=info[k]; return k;
+}
+function grabPose(res,vw,vh){
+  if(!res||!res.landmarks||!res.landmarks.length) return null;
+  const k=pickPose(res.landmarks,vw,vh); if(k<0) return null;
+  const l=res.landmarks[k], w=res.worldLandmarks[k], P=new Float32Array(66), W=new Float32Array(99), V=new Float32Array(33);
+  for(let i=0;i<33;i++){P[i*2]=l[i].x*vw;P[i*2+1]=l[i].y*vh;V[i]=l[i].visibility??1;W[i*3]=w[i].x;W[i*3+1]=w[i].y;W[i*3+2]=w[i].z;}
+  return {P,W,V};
+}
+function seekTo(v,t){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r();};v.addEventListener('seeked',f);setTimeout(f,1500);v.currentTime=t;});}
+async function sampleVideo(v,t0,t1,kind,onProg,isCancelled){
+  const lm=await getLandmarker(kind); resetTrack();
+  const dur=Math.max(.1,t1-t0), step=Math.max(1/30,dur/420), n=Math.floor(dur/step)+1, frames=[];
+  for(let i=0;i<n;i++){
+    if(isCancelled&&isCancelled()) throw new Error('cancelled');
+    const t=t0+i*step; await seekTo(v,t);
+    Engine.ts+=Math.max(1,Math.round(step*1000));
+    let res=null; try{res=lm.detectForVideo(v,Engine.ts);}catch(e){console.warn(e);}
+    frames.push({t,...(grabPose(res,v.videoWidth,v.videoHeight)||{})});
+    onProg&&onProg((i+1)/n);
+    if(i%3===0) await new Promise(r=>setTimeout(r,0));
+  }
+  return frames;
+}
+// ---- math helpers
+const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], len3=a=>Math.hypot(a[0],a[1],a[2]);
+const ang3=(a,b,c)=>{const u=sub3(a,b),v=sub3(c,b),d=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(len3(u)*len3(v)||1);return Math.acos(Math.max(-1,Math.min(1,d)))/RAD;};
+const gW=(f,i)=>[f.W[i*3],f.W[i*3+1],f.W[i*3+2]], gP=(f,i)=>[f.P[i*2],f.P[i*2+1]];
+const median=a=>{const s=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null;};
+const SIDES={R:{s:12,e:14,w:16,h:24,k:26,a:28},L:{s:11,e:13,w:15,h:23,k:25,a:27}};
+function cleanFrames(fr){
+  const n=fr.length, mix=(A,B,u)=>A.map((x,i)=>x+(B[i]-x)*u);
+  for(let i=0;i<n;i++){ if(fr[i].P) continue; let a=i-1; while(a>=0&&!fr[a].P)a--; let b=i+1; while(b<n&&!fr[b].P)b++;
+    if(a>=0&&b<n&&b-a-1<=3){const u=(fr[i].t-fr[a].t)/(fr[b].t-fr[a].t||1); fr[i]={t:fr[i].t,P:mix(fr[a].P,fr[b].P,u),W:mix(fr[a].W,fr[b].W,u),V:mix(fr[a].V,fr[b].V,u),filled:true};} }
+  return fr.map((f,i)=>{const p=fr[i-1],q=fr[i+1]; if(f.P&&p&&p.P&&q&&q.P){const av=(A,B,C)=>A.map((x,k)=>(x+B[k]+C[k])/3); return {...f,P:av(p.P,f.P,q.P),W:av(p.W,f.W,q.W)};} return f;});
+}
+function wristSpeeds(fr,wi){
+  const n=fr.length, sp=new Array(n).fill(0);
+  const rel=f=>{const L=torsoPx(f), hx=(f.P[46]+f.P[48])/2, hy=(f.P[47]+f.P[49])/2; return [(f.P[wi*2]-hx)/L*.5,(f.P[wi*2+1]-hy)/L*.5];};
+  for(let i=1;i<n-1;i++){ const a=fr[i-1],b=fr[i+1]; if(a.W&&b.W){ const dt=Math.max(1e-3,b.t-a.t), ws=len3(sub3(gW(b,wi),gW(a,wi)))/dt, ra=rel(a), rb=rel(b), is=Math.hypot(rb[0]-ra[0],rb[1]-ra[1])/dt; sp[i]=.5*ws+.5*is; } }
+  return sp.map((x,i)=>(x+(sp[i-1]??x)+(sp[i+1]??x))/3);
+}
+function torsoPx(f){const sm=[(f.P[22]+f.P[24])/2,(f.P[23]+f.P[25])/2],hm=[(f.P[46]+f.P[48])/2,(f.P[47]+f.P[49])/2];return Math.hypot(sm[0]-hm[0],sm[1]-hm[1])||1;}
+function idxAt(fr,t){let b=0,bd=1e9;for(let i=0;i<fr.length;i++){const d=Math.abs(fr[i].t-t);if(d<bd){bd=d;b=i;}}return b;}
+function rangeIdx(fr,t0,t1){const o=[];for(let i=0;i<fr.length;i++)if(fr[i].t>=t0&&fr[i].t<=t1&&fr[i].W)o.push(i);return o;}
+function findPeaks(fr,sp,minPeak,gap=1){
+  const mx=Math.max(0,...sp), thr=Math.max(minPeak,.42*mx), c=[];
+  for(let i=1;i<sp.length-1;i++){ if(sp[i]<thr||!fr[i].W) continue; let ok=true;
+    for(let j=i-1;j>=0&&fr[i].t-fr[j].t<=.22;j--) if(sp[j]>sp[i]) {ok=false;break;}
+    if(ok) for(let j=i+1;j<sp.length&&fr[j].t-fr[i].t<=.22;j++) if(sp[j]>=sp[i]) {ok=false;break;}
+    if(ok) c.push(i); }
+  c.sort((a,b)=>sp[b]-sp[a]); const keep=[];
+  for(const i of c) if(keep.every(k=>Math.abs(fr[k].t-fr[i].t)>=gap)) keep.push(i);
+  return keep.sort((a,b)=>a-b);
+}
+function detectHops(fr){
+  const n=fr.length, ay=new Array(n).fill(null), lift=new Array(n).fill(0), hops=[];
+  for(let i=0;i<n;i++) if(fr[i].P&&fr[i].V[27]>.35&&fr[i].V[28]>.35) ay[i]=[fr[i].P[55],fr[i].P[57]];
+  for(let i=0;i<n;i++){ if(!ay[i]) continue; let base=[ay[i][0],ay[i][1]];
+    for(let j=i-1;j>=0&&fr[i].t-fr[j].t<=.6;j--) if(ay[j]){base[0]=Math.max(base[0],ay[j][0]);base[1]=Math.max(base[1],ay[j][1]);}
+    for(let j=i+1;j<n&&fr[j].t-fr[i].t<=.6;j++) if(ay[j]){base[0]=Math.max(base[0],ay[j][0]);base[1]=Math.max(base[1],ay[j][1]);}
+    const L=torsoPx(fr[i]); lift[i]=Math.min(base[0]-ay[i][0],base[1]-ay[i][1])/L; }
+  let st=-1;
+  for(let i=0;i<=n;i++){ const up=i<n&&lift[i]>.06; if(up&&st<0) st=i; if(!up&&st>=0){ const d=fr[i-1].t-fr[st].t; if(d>=.05&&d<=.7) hops.push(fr[Math.floor((st+i-1)/2)].t); st=-1; } }
+  return hops;
+}
+// ---- per-rep measurements (world landmarks are metres, y points down, origin between the hips)
+function measure(fr,p,c,f,D,N,view,peak){
+  const F=fr[c], M={peak};
+  const kneeAt=i=>{const g=fr[i]; if(!g||!g.W) return null; const k=[];
+    if(g.V[25]>.35&&g.V[27]>.35) k.push(ang3(gW(g,23),gW(g,25),gW(g,27)));
+    if(g.V[26]>.35&&g.V[28]>.35) k.push(ang3(gW(g,24),gW(g,26),gW(g,28)));
+    return k.length?k.reduce((a,b)=>a+b)/k.length:null;};
+  M.kneeC=kneeAt(c); M.kneeP=kneeAt(p);
+  const sw=len3(sub3(gW(F,11),gW(F,12)))||.35;
+  if(F.V[27]>.35&&F.V[28]>.35){const a=gW(F,27),b=gW(F,28);M.stance=Math.hypot(a[0]-b[0],a[2]-b[2])/sw;}
+  M.elbow=ang3(gW(F,D.s),gW(F,D.e),gW(F,D.w));
+  const w=gW(F,D.w);
+  M.hHip=-w[1]; M.hNose=F.W[1]-w[1]; M.hSh=gW(F,D.s)[1]-w[1];
+  const a=fr[Math.max(0,c-1)], b=fr[Math.min(fr.length-1,c+1)];
+  if(view==='side'&&a.P&&b.P){ const s=Math.sign(gP(b,D.w)[0]-gP(a,D.w)[0])||1, hx=(F.P[46]+F.P[48])/2; M.ahead=(gP(F,D.w)[0]-hx)*s/torsoPx(F); M.aheadUnit='torso';}
+  else if(a.W&&b.W){ const d=sub3(gW(b,D.w),gW(a,D.w)), l=Math.hypot(d[0],d[2])||1; M.ahead=(w[0]*d[0]+w[2]*d[2])/l; M.aheadUnit='m'; }
+  const yaw=g=>{const s=sub3(gW(g,12),gW(g,11));return Math.atan2(s[2],s[0])/RAD;};
+  if(fr[p].W){ let d=Math.abs(((yaw(F)-yaw(fr[p]))%360+540)%360-180); M.turn=d; }
+  const G=fr[f]; if(G&&G.W){ const hd=gW(G,D.h), hn=gW(G,N.h); let u=[hn[0]-hd[0],hn[2]-hd[2]]; const ul=Math.hypot(u[0],u[1])||1; const ww=gW(G,D.w); M.cross=(ww[0]*u[0]+ww[2]*u[1])/ul; M.finishHip=-ww[1]; }
+  let hs=[]; for(const i of rangeIdx(fr,F.t-.12,F.t+.12)) if(fr[i].P) hs.push(gP(fr[i],0));
+  if(hs.length>2){ const mx=hs.reduce((s,q)=>[s[0]+q[0]/hs.length,s[1]+q[1]/hs.length],[0,0]); M.head=Math.max(...hs.map(q=>Math.hypot(q[0]-mx[0],q[1]-mx[1])))/torsoPx(F); }
+  let fa=-9; for(const i of rangeIdx(fr,fr[p].t-.8,F.t)) fa=Math.max(fa,fr[i].W[N.s*3+1]-fr[i].W[N.w*3+1]); if(fa>-9) M.freeArm=fa;
+  let hd=9; for(const i of rangeIdx(fr,fr[p].t-.5,fr[p].t+.1)) hd=Math.min(hd,len3(sub3(gW(fr[i],D.w),gW(fr[i],N.w)))); if(hd<9) M.hands=hd;
+  if(fr[p].W){ M.prepHigh=fr[p].W[D.e*3+1]-fr[p].W[D.w*3+1]; }
+  let eu=-9; for(const i of rangeIdx(fr,fr[p].t-.3,F.t-.04)) eu=Math.max(eu,fr[i].W[D.s*3+1]-fr[i].W[D.e*3+1]); if(eu>-9) M.elbowUp=eu;
+  const path=(i0,i1)=>{let s=0,prev=null;for(let i=i0;i<=i1;i++){if(!fr[i].W)continue;const q=gW(fr[i],D.w);if(prev)s+=len3(sub3(q,prev));prev=q;}return s;};
+  M.compact=path(p,c); M.finish=path(c,f);
+  let fh=-9; for(const i of rangeIdx(fr,F.t,fr[f].t+.25)) fh=Math.max(fh,fr[i].W[1]-fr[i].W[D.w*3+1]); if(fh>-9) M.finishHigh=fh;
+  if(fr[p].W){ const hd=gW(fr[p],D.h), hn=gW(fr[p],N.h), u=[hd[0]-hn[0],hd[2]-hn[2]], ul=Math.hypot(u[0],u[1])||1, lat=g=>{const q=gW(g,D.w);return (q[0]*u[0]+q[2]*u[1])/ul;};
+    M.latP=lat(fr[p]); M.latC=lat(F); if(G&&G.W) M.latF=lat(G); }
+  M.split=(fr._hops||[]).some(h=>h>=F.t-1.3&&h<=F.t-.12);
+  return M;
+}
+// ---- checks: each returns {id,label,status,val,target,tip,say,w}
+const r0=x=>Math.round(x), cm=x=>Math.round(x*100);
+function grade(v,lo,hi,cLo,cHi){ if(v>=lo&&v<=hi) return 'good'; if(v>=cLo&&v<=cHi) return 'close'; return 'fix'; }
+const CHECKS={
+ knee:(M,o)=> M.kneeC==null?null:{label:'Knee bend at contact',status:grade(-M.kneeC,-o.good,999,-o.close,999),val:`Knee angle ${r0(M.kneeC)}°`,target:`${o.good}° or less`,tip:'Your legs were close to straight at contact. Sit into your legs so your eyes come down toward the ball.',say:'Bend your knees more. Get down to the ball.',ok:'Low, stable base through contact.'},
+ ahead:(M)=> M.ahead==null?null:(M.aheadUnit==='torso'
+   ?{label:'Contact in front',status:grade(M.ahead,.22,9,.04,9),val:M.ahead>=0?`${r0(M.ahead*100)}% of a torso length in front of your hips`:'Behind your hips',target:'clearly in front of your hips',tip:'You met the ball level with or behind your body. Prepare earlier and step in so contact happens out in front.',say:'Hit the ball earlier, out in front of you.',ok:'Contact out in front.'}
+   :{label:'Contact in front',status:grade(M.ahead,.14,9,0,9),val:`About ${cm(M.ahead)} cm ahead of your hips (estimate)`,target:'15 cm or more in front',tip:'Contact looks level with or behind your body. Prepare earlier and step in.',say:'Hit the ball earlier, out in front of you.',ok:'Contact out in front.'}),
+ height:(M,o)=>{ const ref=o.ref||'hip', v=ref==='nose'?M.hNose:ref==='shoulder'?M.hSh:M.hHip; if(v==null) return null;
+   const st=grade(v,o.lo,o.hi,o.cLo,o.cHi), word=ref==='nose'?'your head':ref==='shoulder'?'your shoulder':'your hips', low=v<o.lo;
+   return {label:'Contact height',status:st,val:`${Math.abs(cm(v))} cm ${v>=0?'above':'below'} ${word}`,target:ref==='hip'?`between ${Math.abs(cm(o.lo))} cm ${o.lo<0?'below':'above'} and ${cm(o.hi)} cm ${o.hi<0?'below':'above'} your hips`:`${cm(o.lo)}–${cm(o.hi)} cm above ${word}`,
+     tip:low?(ref==='hip'?'Contact was very low. Bend your knees rather than reaching down with the racket.':'Contact was too low for this shot. Move back earlier so you can hit it higher, in front of you.'):(ref==='hip'?'Contact was high for this shot. Let the ball drop a little more, or choose a different shot.':'Contact was higher than needed. Keep it controlled, in front at about head height.'),
+     say:low?(ref==='hip'?'Bend your knees, don\'t reach down.':'Move back earlier and hit it higher.'):'Let the ball drop a little more.',ok:'Contact at the right height.'}; },
+ elbow:(M,o)=>({label:'Hitting arm at contact',status:grade(M.elbow,o.lo,o.hi,o.cLo,o.cHi),val:`Elbow angle ${r0(M.elbow)}°`,target:`${o.lo}–${o.hi}°`,tip:M.elbow<o.lo?'Your arm was too bent and cramped at contact, usually a sign the ball got too close. Give yourself more space.':'Your arm was locked straight. Keep a little bend so you control the racket.',say:M.elbow<o.lo?'Give yourself more space from the ball.':'Keep a little bend in the arm.',ok:'Arm shape at contact looks right.'}),
+ turn:(M)=> M.turn==null?null:{label:'Shoulder turn',status:grade(M.turn,42,999,24,999),val:`About ${r0(M.turn)}° of rotation into the ball (estimate)`,target:'40° or more',tip:'Most of the swing came from the arm. Turn your shoulders early in the preparation and uncoil into the ball.',say:'Turn your shoulders earlier.',ok:'Good use of the shoulders.',w:.7},
+ cross:(M)=> M.cross==null?null:{label:'Follow-through',status:grade(M.cross,.04,9,-.12,9),val:M.cross>=0?'Finished across your body':'Finished on your hitting side',target:'finish toward the target, across the body',tip:'The swing stopped early. Let the racket travel toward the target and finish by your opposite shoulder.',say:'Finish your swing toward the target.',ok:'Complete follow-through.',w:.7},
+ head:(M)=> M.head==null?null:{label:'Head still at contact',status:grade(-M.head,-.2,9,-.36,9),val:M.head<=.2?'Steady':'Moving at contact',target:'steady through contact',tip:'Your head moved a lot at contact. Keep your eyes on the contact point a moment longer.',say:'Keep your head still as you hit.',ok:'Head steady through contact.',w:.5},
+ hands:(M)=> M.hands==null?null:{label:'Free hand on the racket',status:grade(-M.hands,-.25,9,-.42,9),val:`Hands ${cm(M.hands)} cm apart at the take-back`,target:'together (25 cm or less)',tip:'The racket went back with one hand. Keep the free hand on the throat to turn your shoulders.',say:'Take it back with both hands.',ok:'Free hand helps the turn.'},
+ prepHigh:(M)=> M.prepHigh==null?null:{label:'Racket up early',status:grade(M.prepHigh,.03,9,-.06,9),val:M.prepHigh>=0?`Hand ${cm(M.prepHigh)} cm above your elbow`:`Hand ${cm(-M.prepHigh)} cm below your elbow`,target:'hand above the elbow before contact',tip:'The racket dropped before the volley. Keep the racket head up in front so you only have to push forward.',say:'Racket up. Keep the head above your wrist.',ok:'Racket set up high and early.'},
+ compact:(M)=>({label:'Compact take-back',status:grade(-M.compact,-.65,9,-.95,9),val:`Hand travelled ${cm(M.compact)} cm into contact`,target:'65 cm or less',tip:'That was a swing, not a punch. The take-back should end beside your shoulder.',say:'Shorter. Catch and push, don\'t swing.',ok:'Short, compact preparation.'}),
+ shortFinish:(M)=>({label:'Short finish',status:grade(-M.finish,-.5,9,-.75,9),val:`Hand travelled ${cm(M.finish)} cm after contact`,target:'50 cm or less',tip:'The finish was long. Freeze the racket in front after contact and get back to ready.',say:'Short finish, then back to ready.',ok:'Firm, short finish.',w:.7}),
+ finishHigh:(M)=> M.finishHigh==null?null:{label:'High finish',status:grade(M.finishHigh,0,9,-.25,9),val:M.finishHigh>=0?`Hand finished ${cm(M.finishHigh)} cm above your head`:`Hand finished ${cm(-M.finishHigh)} cm below your head`,target:'finish above your head',tip:'The lob finished low. Swing through and up so the racket ends above your head.',say:'Finish high, above your head.',ok:'High finish lifts the lob.'},
+ finishLow:(M)=> M.finishHip==null?null:{label:'Finish down and across',status:grade(-M.finishHip,-.3,9,-.55,9),val:`Hand finished ${cm(Math.abs(M.finishHip))} cm ${M.finishHip>=0?'above':'below'} your hips`,target:'down by your opposite hip',tip:'Keep swinging after contact so the racket comes down across your body.',say:'Swing through, down and across.',ok:'Full finish down and across.',w:.7},
+ freeArm:(M)=> M.freeArm==null?null:{label:'Free hand up',status:grade(M.freeArm,.12,9,-.02,9),val:M.freeArm>=0?`Free hand reached ${cm(M.freeArm)} cm above your shoulder`:'Free hand stayed below your shoulder',target:'point up at the ball',tip:'Point your free hand at the ball while you set up. It keeps you sideways and helps you judge the ball.',say:'Point at the ball with your free hand.',ok:'Free hand up, tracking the ball.'},
+ elbowUp:(M)=> M.elbowUp==null?null:{label:'Racket up early',status:grade(M.elbowUp,-.04,9,-.18,9),val:M.elbowUp>=0?'Elbow at or above shoulder height':`Elbow ${cm(-M.elbowUp)} cm below shoulder height`,target:'elbow at about shoulder height',tip:'Get the racket up early with the elbow near shoulder height, before the ball arrives.',say:'Racket up early, elbow high.',ok:'Racket prepared high and early.'},
+ serveHeight:(M)=>({label:'Contact at or below the waist (rule)',status:grade(-M.hHip,-.06,9,-.16,9),val:M.hHip>=0?`${cm(M.hHip)} cm above your hip joints`:`${cm(-M.hHip)} cm below your hip joints`,target:'at or below waist height',tip:'Contact was high enough to risk a fault. Let the ball drop lower after the bounce, or bend your knees.',say:'Let it drop. Hit below the waist.',ok:'Legal contact height.',w:1.3}),
+ speed:(M)=>({label:'Arm speed',status:'info',val:`Peak hand speed ${M.peak.toFixed(1)} m/s`,target:'faster than your bandeja',tip:'',say:'',ok:'',w:0}),
+ split:(M)=>({label:'Split step before the ball',status:M.split?'good':'close',val:M.split?'Split step seen':'No clear split step',target:'small hop as the opponent hits',tip:'No split step showed up before this ball. Hop lightly as your opponent hits so you land ready to move.',say:'Split step as they hit.',ok:'Split step on time.',w:.5}),
+ readyKnee:(M)=> M.kneeC==null?null:CHECKS.knee(M,{good:155,close:165}),
+ readyStance:(M)=> M.stance==null?null:{label:'Stance width',status:grade(M.stance,1.25,9,1,9),val:`Feet ${M.stance.toFixed(1)}× shoulder width`,target:'about 1.3× shoulder width or wider',tip:'Your feet were close together. A wider base lets you push off either way.',say:'Wider stance. Feet apart.',ok:'Wide, athletic base.'},
+ readyHands:(M)=> M.hHip==null?null:{label:'Racket at chest height',status:grade(M.hHip,.12,.55,0,.65),val:`Hands ${Math.abs(cm(M.hHip))} cm ${M.hHip>=0?'above':'below'} your hips`,target:'belly to chest height',tip:M.hHip<.12?'The racket dropped low between shots. Keep it up in front of your chest.':'Hands were very high. Keep the racket in front of your chest.',say:'Racket up in front of your chest.',ok:'Racket ready in front.'},
+ splitCount:(M)=>({label:'Split steps',status:M.hops>0?'good':'fix',val:`${M.hops} split step${M.hops===1?'':'s'} detected`,target:'one before every ball',tip:'No split step was detected. Make a small hop every time your opponent hits.',say:'Split step every time they hit.',ok:'Split steps detected.'})
+};
+const SCORE={good:1,close:.5,fix:0};
+// Recognise which stroke a swing was, from where the hand starts, travels and meets the ball.
+function classifySwing(M){
+  const lp=M.latP??0, lf=M.latF??lp;
+  const side=(lp-lf)+(lp>0?.08:-.08)+(M.hands!=null&&M.hands<.2?-.05:0), fh=side>=0;
+  if(M.hNose>0){ if(M.hNose>=.25&&M.peak>=7) return 'smash'; if(M.hNose<.2&&M.peak>=5.5) return 'vibora'; return 'bandeja'; }
+  if(M.hHip<.15&&M.finishHigh!=null&&M.finishHigh>.12) return 'lob';
+  if(M.compact<.8&&M.finish<.6&&M.hHip>-.2) return fh?'fvolley':'bvolley';
+  return fh?'forehand':'backhand';
+}
+function evalChecks(S,M){
+  const out=[];
+  for(const [id,o] of S.checks){ const r=CHECKS[id]&&CHECKS[id](M,o||{}); if(r) out.push({id,w:1,...r}); }
+  const sc=out.filter(r=>r.status in SCORE&&r.w>0);
+  const tw=sc.reduce((s,r)=>s+r.w,0);
+  return {checks:out,score:tw?Math.round(100*sc.reduce((s,r)=>s+r.w*SCORE[r.status],0)/tw):null};
+}
+// Analyse a set of frames for a stroke. Returns {reps, view, hand, notes}
+function analyzeFrames(frames,S,hand,viewPref){
+  const fr=cleanFrames(frames), notes=[];
+  const seen=fr.filter(f=>f.P).length;
+  if(seen<Math.max(6,fr.length*.3)) return {reps:[],notes:['I could only see you in '+Math.round(100*seen/Math.max(1,fr.length))+'% of the frames. Keep your whole body in the shot, with good light.'],seen};
+  fr._hops=detectHops(fr);
+  const ratios=fr.filter(f=>f.P).map(f=>Math.abs(f.P[22]-f.P[24])/torsoPx(f));
+  const view=viewPref&&viewPref!=='auto'?viewPref:(median(ratios)<.45?'side':'other');
+  let h=hand, D=SIDES[h], N=SIDES[h==='R'?'L':'R'];
+  let sp=wristSpeeds(fr,D.w);
+  const spO=wristSpeeds(fr,N.w);
+  const energy=a=>a.reduce((q,x)=>q+(x>1?x*x:0),0);
+  if(!['ready','backhand','bvolley','auto'].includes(S.id)&&energy(spO)>2.2*energy(sp)&&Math.max(...spO)>1.3*Math.max(...sp)&&Math.max(...spO)>2.5){ h=h==='R'?'L':'R'; [D,N]=[N,D]; sp=spO; notes.push('Your other arm moved faster, so I analysed it as the hitting arm (the video may be mirrored).'); }
+  if(S.id==='ready'){
+    const calm=fr.map((f,i)=>f.W&&sp[i]<1.3?i:-1).filter(i=>i>=0);
+    const M={kneeC:median(calm.map(i=>measure(fr,i,i,i,D,N,view,0).kneeC)),stance:median(calm.map(i=>measure(fr,i,i,i,D,N,view,0).stance)),hHip:median(calm.map(i=>-fr[i].W[D.w*3+1])),hops:fr._hops.length};
+    const ev=evalChecks(S,M); const mid=calm[Math.floor(calm.length/2)]??0;
+    return {reps:[{p:mid,c:mid,f:mid,t:fr[mid].t,M,...ev}],view,hand:h,notes,fr,sp};
+  }
+  const auto=S.id==='auto', net=S.group==='At the net', minPeak=auto?1.3:net?1.1:1.6;
+  let peaks=findPeaks(fr,sp,minPeak,auto?.9:net?.85:1.1); const reps=[];
+  if(view==='side'&&peaks.length>1){ const vx=i=>{const a=fr[Math.max(0,i-1)],b=fr[Math.min(fr.length-1,i+1)];return a.P&&b.P?Math.sign(b.P[D.w*2]-a.P[D.w*2]):0;};
+    const top=peaks.reduce((a,b)=>sp[b]>sp[a]?b:a), dir=vx(top); if(dir) peaks=peaks.filter(i=>vx(i)!==-dir); }
+  const build=(pk,sid)=>{
+    const rule=(sid==='bandeja'||sid==='smash')?'high':sid==='lob'?'low':'peak'; let c=pk;
+    if(rule!=='peak'){ let best=null; for(const i of rangeIdx(fr,fr[pk].t-.3,fr[pk].t+(rule==='high'?.12:.02))){ const y=fr[i].W[D.w*3+1]; if(best==null||(rule==='high'?y<best:y>best)){best=y;c=i;} } }
+    const tc=fr[c].t, pkT=fr[pk].t; let p=c, best=1e9;
+    for(const i of rangeIdx(fr,tc-1.0,tc-.1)) if(sp[i]<best){best=sp[i];p=i;}
+    let f=Math.min(fr.length-1,idxAt(fr,pkT+.4));
+    for(let i=pk+1;i<fr.length&&fr[i].t<=pkT+.65;i++){ if(sp[i]<.35*sp[pk]&&sp[i]<=(sp[i+1]??0)){f=i;break;} }
+    if(p===c) p=Math.max(0,idxAt(fr,tc-.35));
+    return {p,c,f,t:tc,M:measure(fr,p,c,f,D,N,view,sp[pk])};
+  };
+  for(const pk of peaks){
+    let sid=auto?'forehand':S.id, rep=build(pk,sid);
+    if(auto){ sid=classifySwing(rep.M); if(sid!=='forehand') rep=build(pk,sid); }
+    const SS=auto?STROKES.find(x=>x.id===sid):S;
+    reps.push({...rep,stroke:sid,...evalChecks(SS,rep.M)});
+  }
+  if(!reps.length) notes.push('No clear swing found. Keep your whole body and racket arm in frame and make 2–6 full swings per clip.');
+  return {reps,view,hand:h,notes,fr,sp};
+}
+function summarize(A){
+  const by={};
+  for(const r of A.reps) for(const c of r.checks){ (by[c.id]=by[c.id]||{id:c.id,label:c.label,w:c.w,items:[]}).items.push(c); }
+  const list=Object.values(by).map(g=>{ const sc=g.items.filter(c=>c.status in SCORE); g.score=sc.length?sc.reduce((s,c)=>s+SCORE[c.status],0)/sc.length:null; g.counts={good:0,close:0,fix:0}; for(const c of sc) g.counts[c.status]++; g.status=g.score==null?'info':g.score>=.8?'good':g.score>=.45?'close':'fix'; g.rep=g.items[Math.floor(g.items.length/2)]; return g; });
+  const scored=A.reps.map(r=>r.score).filter(x=>x!=null);
+  const overall=scored.length?Math.round(scored.reduce((a,b)=>a+b)/scored.length):null;
+  const fixes=list.filter(g=>g.w>=.7&&g.score!=null&&g.score<.8).sort((a,b)=>a.score-b.score||b.w-a.w);
+  const strengths=list.filter(g=>g.score!=null&&g.score>=.8).sort((a,b)=>b.w-a.w);
+  return {list,overall,topFix:fixes[0]||null,fixes,strength:strengths[0]||null};
+}
+
+// ---------- Claude-vision analysis (inside the Claude viewer, where the pose model cannot be loaded) ----------
+const heightDesc=o=>{ const ref=o.ref||'hip';
+  if(ref==='nose') return `contact above head height, roughly ${cm(o.lo)}–${cm(o.hi)} cm above the head`;
+  if(ref==='shoulder') return 'contact around head height, above the shoulder, to the side';
+  return `contact between ${o.lo<=-.4?'knee':o.lo<=-.05?'thigh':'waist'} and ${o.hi>=.5?'chest':o.hi>=.25?'belly':'hip'} height`; };
+const VCHECK={
+ knee:o=>({label:'Knee bend at contact',look:`knees clearly bent at contact (knee angle about ${o.good}° or less) rather than nearly straight legs`,target:'clearly bent knees, body low',tip:'Sit into your legs so your eyes come down toward the ball.',say:'Bend your knees more. Get down to the ball.',ok:'Low, stable base through contact.'}),
+ ahead:()=>({label:'Contact in front',look:'ball/racket met out in front of the body (ahead of the front hip), not beside or behind it',target:'clearly in front of your body',tip:'Prepare earlier and step in so contact happens out in front.',say:'Hit the ball earlier, out in front of you.',ok:'Contact out in front.'}),
+ height:o=>({label:'Contact height',look:heightDesc(o),target:heightDesc(o).replace(/^contact /,''),tip:'Adjust your position earlier so you meet the ball at the right height for this shot.',say:'Move earlier so the ball is at the right height.',ok:'Contact at the right height.'}),
+ elbow:o=>({label:'Hitting arm at contact',look:`hitting arm shape at contact: elbow angle about ${o.lo}–${o.hi}° (${o.lo>=150?'long, nearly straight arm':o.lo>=125?'long arm with a slight bend':'comfortably bent, not cramped against the body'})`,target:`elbow about ${o.lo}–${o.hi}°`,tip:'Give yourself the right space from the ball so the arm can take its shape.',say:'Give yourself more space from the ball.',ok:'Arm shape at contact looks right.'}),
+ turn:()=>({label:'Shoulder turn',look:'shoulders clearly turned sideways in the preparation, then rotating into the ball',target:'shoulders turned early',tip:'Turn your shoulders early in the preparation and uncoil into the ball.',say:'Turn your shoulders earlier.',ok:'Good use of the shoulders.',w:.7}),
+ cross:()=>({label:'Follow-through',look:'racket finishes toward the target and across the body, not stopped short',target:'finish toward the target',tip:'Let the racket travel toward the target and finish by your opposite shoulder.',say:'Finish your swing toward the target.',ok:'Complete follow-through.',w:.7}),
+ head:()=>({label:'Head still at contact',look:'head steady and eyes on the contact point, not pulling away early',target:'steady through contact',tip:'Keep your eyes on the contact point a moment longer.',say:'Keep your head still as you hit.',ok:'Head steady through contact.',w:.5}),
+ hands:()=>({label:'Free hand on the racket',look:'free hand on the racket throat during the take-back, helping the turn',target:'both hands on the racket in the take-back',tip:'Keep the free hand on the throat to turn your shoulders.',say:'Take it back with both hands.',ok:'Free hand helps the turn.'}),
+ prepHigh:()=>({label:'Racket up early',look:'racket head up (above the wrist) and in front before contact, not dropped low',target:'racket head above the wrist',tip:'Keep the racket head up in front so you only have to push forward.',say:'Racket up. Keep the head above your wrist.',ok:'Racket set up high and early.'}),
+ compact:()=>({label:'Compact take-back',look:'short take-back that ends beside the shoulder, not a big swing from behind',target:'take-back ends beside your shoulder',tip:'That was a swing, not a punch. Catch and push.',say:'Shorter. Catch and push, don\'t swing.',ok:'Short, compact preparation.'}),
+ shortFinish:()=>({label:'Short finish',look:'short, firm finish with the racket staying in front after contact',target:'racket stays in front',tip:'Freeze the racket in front after contact, then back to ready.',say:'Short finish, then back to ready.',ok:'Firm, short finish.',w:.7}),
+ finishHigh:()=>({label:'High finish',look:'racket finishes high, above the head, after a low-to-high swing',target:'finish above your head',tip:'Swing through and up so the racket ends above your head.',say:'Finish high, above your head.',ok:'High finish lifts the lob.'}),
+ finishLow:()=>({label:'Finish down and across',look:'racket comes down across the body after contact, toward the opposite hip',target:'down by your opposite hip',tip:'Keep swinging after contact so the racket comes down across your body.',say:'Swing through, down and across.',ok:'Full finish down and across.',w:.7}),
+ freeArm:()=>({label:'Free hand up',look:'free (non-hitting) hand raised and pointing up at the ball during the set-up',target:'free hand points at the ball',tip:'Point your free hand at the ball while you set up.',say:'Point at the ball with your free hand.',ok:'Free hand up, tracking the ball.'}),
+ elbowUp:()=>({label:'Racket up early',look:'racket prepared early with the hitting elbow at about shoulder height',target:'elbow at about shoulder height',tip:'Get the racket up early with the elbow near shoulder height.',say:'Racket up early, elbow high.',ok:'Racket prepared high and early.'}),
+ serveHeight:()=>({label:'Contact at or below the waist (rule)',look:'contact at or below waist height after the bounce (a serve hit above the waist is a fault)',target:'at or below waist height',tip:'Let the ball drop lower after the bounce, or bend your knees.',say:'Let it drop. Hit below the waist.',ok:'Legal contact height.',w:1.3}),
+ readyKnee:()=>({label:'Knee bend',look:'knees bent in an athletic stance, weight forward',target:'knees soft and bent',tip:'Sit slightly into your legs; straight legs make your first step slow.',say:'Bend your knees. Get low and ready.',ok:'Athletic, bent knees.'}),
+ readyStance:()=>({label:'Stance width',look:'feet wider than shoulder width',target:'feet wider than your shoulders',tip:'A wider base lets you push off either way.',say:'Wider stance. Feet apart.',ok:'Wide, athletic base.'}),
+ readyHands:()=>({label:'Racket at chest height',look:'racket held up in front of the chest with both hands, head up',target:'racket up in front of your chest',tip:'Keep the racket up in front of your chest between shots.',say:'Racket up in front of your chest.',ok:'Racket ready in front.'})
+};
+const vChecksFor=S=>S.checks.filter(([id])=>VCHECK[id]).map(([id,o])=>({id,w:1,...VCHECK[id](o||{})}));
+async function motionScan(v,t0,t1,onProg,isCancelled){
+  const W=96, H=Math.max(36,Math.round(96*(v.videoHeight||9)/(v.videoWidth||16)));
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d',{willReadFrequently:true});
+  const step=Math.max(1/12,(t1-t0)/240), n=Math.floor((t1-t0)/step)+1, out=[]; let prev=null;
+  for(let i=0;i<n;i++){
+    if(isCancelled()) throw new Error('cancelled');
+    const t=t0+i*step; await seekTo(v,t); ctx.drawImage(v,0,0,W,H);
+    const d=ctx.getImageData(0,0,W,H).data; let e=0;
+    if(prev) for(let k=0;k<d.length;k+=4) e+=Math.abs(d[k]-prev[k])+Math.abs(d[k+1]-prev[k+1])+Math.abs(d[k+2]-prev[k+2]);
+    prev=d; out.push({t,e}); onProg((i+1)/n);
+    if(i%4===0) await sleep(0);
+  }
+  if(out.length>1) out[0].e=out[1].e;
+  return out.map((x,i)=>({t:x.t,e:((out[i-1]||x).e+x.e+(out[i+1]||x).e)/3}));
+}
+function motionPeaks(ms,max=3){
+  const mx=Math.max(0,...ms.map(x=>x.e)); if(!mx) return [];
+  const c=ms.map((x,i)=>i).filter(i=>{ const x=ms[i]; if(x.e<.35*mx) return false; for(const y of ms) if(Math.abs(y.t-x.t)<=.4&&y.e>x.e) return false; return true; }).sort((a,b)=>ms[b].e-ms[a].e);
+  const keep=[]; for(const i of c) if(keep.every(k=>Math.abs(ms[k].t-ms[i].t)>=1)) keep.push(i);
+  return keep.slice(0,max).map(i=>ms[i].t).sort((a,b)=>a-b);
+}
+function grabFrame(v,maxW=640){ const s=Math.min(1,maxW/(v.videoWidth||maxW)), cv=document.createElement('canvas'); cv.width=Math.round((v.videoWidth||640)*s); cv.height=Math.round((v.videoHeight||360)*s); cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height); return cv; }
+async function visionAnalyze(v,t0,t1,S,onStatus,isCancelled){
+  const sample=await use('sample'); if(!sample) throw new Error('Claude analysis is not available in this view');
+  let cap=9; try{ const lim=sample.limits?await sample.limits():null; if(!lim||!lim.images) throw new Error('Image analysis is not available here'); if(typeof lim.images==='number') cap=Math.max(3,Math.min(9,lim.images)); else if(lim.images&&typeof lim.images.max==='number') cap=Math.max(3,Math.min(9,lim.images.max)); }catch(e){ throw e; }
+  onStatus('Finding your swings…',0);
+  let swings;
+  if(S.id==='ready'){ const d=t1-t0; swings=[{t:t0+d/2,times:[t0+d*.2,t0+d*.5,t0+d*.8]}]; }
+  else { const ms=await motionScan(v,t0,t1,p=>onStatus(`Finding your swings… ${Math.round(p*100)}%`,p*.6),isCancelled);
+    const pk=motionPeaks(ms,Math.floor(cap/3)); const use_=pk.length?pk:[(t0+t1)/2];
+    swings=use_.map(t=>({t,times:[Math.max(t0,t-.35),t,Math.min(t1,t+.3)]})); }
+  onStatus('Capturing frames…',.62);
+  for(const s of swings){ s.frames=[]; for(const t of s.times){ if(isCancelled()) throw new Error('cancelled'); await seekTo(v,t); s.frames.push(grabFrame(v)); } }
+  const blobs=[]; for(const s of swings) for(const f of s.frames) blobs.push(await new Promise(r=>f.toBlob(r,'image/jpeg',.82)));
+  const checks=vChecksFor(S), names=S.id==='ready'?['early','middle','late']:['preparation','contact (approx.)','finish'];
+  const prompt=`You are an experienced padel coach analysing a recreational beginner's ${S.name} (${Settings.hand==='R'?'right':'left'}-handed) from still frames of their own phone video.
+There are ${blobs.length} images, in order. ${swings.map((s,i)=>`Swing ${i+1}: ${s.times.map((t,k)=>`${names[k]} at ${t.toFixed(2)} s`).join(', ')}.`).join(' ')}
+${S.id==='ready'?'These frames are spread through the clip to judge the ready position.':'Frames were picked automatically from motion peaks, so a frame may miss the exact contact moment or catch a movement that is not this stroke; say so in notes if a swing does not look like a '+S.name+'.'}
+Model technique: ${S.phases.map(p=>p[1]+': '+p[2]).join(' ')}
+For each swing, judge these checks from what is visible:
+${checks.map(c=>`- "${c.id}" (${c.label}): ${c.look}`).join('\n')}
+For each check give "status": "good", "close", "fix" or "unclear" (unclear when the frames do not show it), and "seen": a short, specific observation in plain words, at most 14 words. Do not guess grip, spin or ball direction.
+Reply with only a JSON object: {"swings":[{"checks":{"<id>":{"status":"good","seen":"..."}}}],"summary":"two sentences","good":["one or two specific strengths"],"fixes":[{"title":"short name","why":"one sentence","cue":"3 to 6 word cue to repeat while playing"}],"drill":"one drill in one or two sentences","spoken":"under 45 words, friendly, what to focus on next","notes":"camera angle or visibility problems, or an empty string"}. Order fixes by priority, at most three.`;
+  onStatus('Claude is reviewing your technique…',.75);
+  const r=await sample(prompt,{images:blobs.filter(Boolean),modelTier:'default'});
+  const m=String(r.text||'').match(/\{[\s\S]*\}/); const j=JSON.parse(m?m[0]:r.text);
+  const reps=swings.map((s,i)=>{ const got=(j.swings&&j.swings[i]&&j.swings[i].checks)||{};
+    const cks=checks.map(c=>{ const g=got[c.id]||{}; const st=['good','close','fix'].includes(g.status)?g.status:'info'; return {...c,status:st,val:g.seen||(st==='info'?'Not visible in these frames':''),tip:st==='good'?'':c.tip}; });
+    const sc=cks.filter(c=>c.status in SCORE), tw=sc.reduce((a,c)=>a+c.w,0);
+    return {t:s.t,times:s.times,frames:s.frames,checks:cks,score:tw?Math.round(100*sc.reduce((a,c)=>a+c.w*SCORE[c.status],0)/tw):null}; });
+  return {reps,notes:j.notes?[String(j.notes)]:[],view:'unknown',hand:Settings.hand,vision:true,review:j};
+}
+
+// ---------- App ----------
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,d){try{const v=localStorage.getItem('padelcoach.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem('padelcoach.'+k,JSON.stringify(v));}catch(e){}}};
+const Settings=Object.assign({hand:'R',voice:'auto',rate:1,detail:'accurate'},LS.get('settings',{}));
+const strokeById=id=>id==='auto'?AUTO:(STROKES.find(s=>s.id===id)||STROKES[1]);
+const nameOf=(sid,n=1)=>(PLURAL[sid]||[sid,sid+'s'])[n===1?0:1];
+const mix=reps=>{const c={};for(const r of reps) if(r.stroke) c[r.stroke]=(c[r.stroke]||0)+1; return Object.entries(c).sort((a,b)=>b[1]-a[1]);};
+const use=n=>{try{return (window.claude&&window.claude.use)?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);}catch(e){return Promise.resolve(null);}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+
+// ---- voice: Claude voice (tts capability) or the phone's own speech engine
+const Voice={tts:null,
+  mode(quick){const dev='speechSynthesis' in window; if(Settings.voice==='off') return null;
+    if(Settings.voice==='claude') return this.tts?'claude':(dev?'device':null);
+    if(Settings.voice==='device') return dev?'device':(this.tts?'claude':null);
+    return quick&&dev?'device':(this.tts?'claude':(dev?'device':null));},
+  speak(text,{quick=false}={}){ const m=this.mode(quick); if(!text||!m) return Promise.resolve();
+    if(m==='claude') return this.tts.speak(String(text).slice(0,1900),{rate:Settings.rate,language:'en'}).catch(e=>{ if(e&&e.code==='not_granted') this.tts=null; });
+    return new Promise(res=>{ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=Settings.rate; u.lang='en-US'; const done=()=>{clearTimeout(to);res();}; u.onend=done; u.onerror=done; const to=setTimeout(res,1200+text.length*85); speechSynthesis.speak(u);}catch(e){res();} }); },
+  stop(){ try{this.tts&&this.tts.stop();}catch(e){} try{speechSynthesis.cancel();}catch(e){} }
+};
+let AC=null;
+function audioUnlock(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
+function beep(f=880,d=.09){ try{ audioUnlock(); const o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; o.connect(g); g.connect(AC.destination); const t=AC.currentTime; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.4,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.start(t); o.stop(t+d+.03);}catch(e){} }
+
+function strip(el,sel,onPick,extra=[]){
+  el.innerHTML=[...extra,...STROKES].map(s=>`<button class="chip" data-id="${s.id}" aria-pressed="${s.id===sel}">${esc(s.short)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip'); if(b) onPick(b.dataset.id);};
+  const on=el.querySelector('[aria-pressed=true]'); if(on) requestAnimationFrame(()=>{ el.scrollLeft=Math.max(0,on.offsetLeft-el.clientWidth/2+on.clientWidth/2); });
+}
+function seg(el,val,onPick){ $$(`#${el.id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===String(val)))); el.onclick=e=>{const b=e.target.closest('button'); if(!b) return; $$(`#${el.id} button`).forEach(x=>x.setAttribute('aria-pressed',String(x===b))); onPick(b.dataset.s);}; }
+
+// ================= LEARN =================
+const L={id:LS.get('stroke','forehand'),t:0,playing:true,speed:.5,last:0,walking:false,ph:-1,segEnd:null,segRes:null};
+const phaseIdx=(S,t)=>{let k=0;S.phases.forEach((p,i)=>{if(t>=p[0]-1e-4)k=i;});return k;};
+function setLearn(id){ stopWalk(); L.id=id; LS.set('stroke',id); L.t=0; L.ph=-1; renderLearn(); }
+function renderLearn(){
+  const S=strokeById(L.id);
+  strip($('#learnStrip'),S.id,setLearn);
+  $('#sName').textContent=S.name; $('#sWhy').textContent=S.why;
+  $('#sCues').innerHTML=S.phases.map((p,i)=>`<li data-i="${i}"><div><b>${esc(p[1])}</b><span>${esc(p[2])}</span></div><button class="ib" data-say="${i}" aria-label="Say this cue">${SPK}</button></li>`).join('');
+  $('#sMist').innerHTML=S.mistakes.map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join('');
+  $('#timeline').innerHTML=S.phases.map((p,i)=>`<button data-i="${i}" style="--w:${Math.round(1000*((S.phases[i+1]?S.phases[i+1][0]:1)-p[0]))}">${esc(p[1])}</button>`).join('')+'<i class="head" id="tlHead"></i>';
+  L.ph=-1;
+}
+function jumpPhase(i){ const S=strokeById(L.id); stopWalk(); i=(i+S.phases.length)%S.phases.length; L.t=S.phases[i][0]+.002; L.playing=false; playIcon(); }
+function playIcon(){ $('#playIco').setAttribute('d',L.playing?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5v14l11-7z'); $('#playBtn').setAttribute('aria-label',L.playing?'Pause':'Play'); }
+function updatePhaseUI(S){
+  const i=phaseIdx(S,L.t);
+  $('#tlHead').style.left=`calc(${(L.t*100).toFixed(2)}% - 1px)`;
+  if(i===L.ph) return; L.ph=i;
+  $('#pillName').textContent=S.phases[i][1]; $('#pillCue').textContent=S.phases[i][2];
+  $$('#timeline button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  $$('#sCues li').forEach((li,k)=>li.classList.toggle('on',k===i));
+}
+function learnFrame(ts){
+  const S=strokeById(L.id), dt=Math.min(.1,(ts-(L.last||ts))/1000); L.last=ts;
+  if(L.playing){ L.t+=dt*L.speed/S.dur; if(L.segEnd!=null&&L.t>=L.segEnd){ L.t=Math.min(L.segEnd,.999); L.playing=false; const r=L.segRes; L.segEnd=null; L.segRes=null; r&&r(); } if(L.t>=1) L.t-=1; }
+  drawStage($('#stageCv'),S,L.t,{phaseMark:S.phases[phaseIdx(S,L.t)][3]});
+  updatePhaseUI(S);
+}
+async function walk(){
+  if(L.walking){ stopWalk(); return; }
+  audioUnlock(); const S=strokeById(L.id); L.walking=true; $('#walkBtn span').textContent='Stop';
+  const keepSpeed=L.speed;
+  for(let i=0;i<S.phases.length&&L.walking;i++){
+    const [t0,name,cue]=S.phases[i], t1=S.phases[i+1]?S.phases[i+1][0]:.999;
+    L.t=t0+.002; L.playing=false; playIcon();
+    await Promise.all([Voice.speak(name+'. '+cue),sleep(Voice.mode()?500:2600)]);
+    if(!L.walking) break;
+    L.speed=.3; await new Promise(res=>{L.segEnd=t1; L.segRes=res; L.playing=true; playIcon();});
+  }
+  L.speed=keepSpeed; if(L.walking){ L.walking=false; $('#walkBtn span').textContent='Talk me through it'; L.playing=true; playIcon(); }
+}
+function stopWalk(){ if(!L.walking) return; L.walking=false; Voice.stop(); const r=L.segRes; L.segEnd=null; L.segRes=null; r&&r(); $('#walkBtn span').textContent='Talk me through it'; L.speed=Number($('#speedSeg [aria-pressed=true]')?.dataset.s||.5); L.playing=true; playIcon(); }
+
+// ================= ANALYZE =================
+const AN={id:LS.get('anaStroke','forehand'),url:null,A:null,U:null,rep:-1,busy:false,cancel:false,kv:null,lastDraw:-1};
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[27,29],[28,30]];
+function drawSkel(ctx,f,map,hand,scale=1){
+  if(!f||!f.P) return; const D=SIDES[hand||Settings.hand];
+  const hot=new Set([D.s,D.e,D.w]);
+  ctx.lineCap='round';
+  for(const [a,b] of BONES){ if(f.V[a]<.3||f.V[b]<.3) continue; const A=map(f.P[a*2],f.P[a*2+1]), B=map(f.P[b*2],f.P[b*2+1]);
+    ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=6*scale; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+    ctx.strokeStyle=hot.has(a)&&hot.has(b)?'#d9f23c':'#ffffff'; ctx.lineWidth=3*scale; ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); }
+  const n=map(f.P[0],f.P[1]); ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(n[0],n[1],4*scale,0,7); ctx.fill();
+  const w=map(f.P[D.w*2],f.P[D.w*2+1]); ctx.fillStyle='#d9f23c'; ctx.beginPath(); ctx.arc(w[0],w[1],6*scale,0,7); ctx.fill();
+}
+function nearestFrame(t){ const fr=AN.A&&AN.A.fr; if(!fr||!fr.length) return null; if(t<fr[0].t-.1||t>fr[fr.length-1].t+.1) return null; return fr[idxAt(fr,t)]; }
+function drawOverlay(force){
+  const v=$('#vid'), cv=$('#ovl'); if(!v.videoWidth) return;
+  if(!force&&v.currentTime===AN.lastDraw) return; AN.lastDraw=v.currentTime;
+  const dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight; if(!W) return;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const s=Math.min(W/v.videoWidth,H/v.videoHeight), ox=(W-v.videoWidth*s)/2, oy=(H-v.videoHeight*s)/2;
+  $('#scrub').value=String(Math.round(1000*v.currentTime/(v.duration||1)));
+  if($('#vSkel').getAttribute('aria-pressed')!=='true') return;
+  const f=nearestFrame(v.currentTime); drawSkel(ctx,f,(x,y)=>[ox+x*s,oy+y*s],AN.A&&AN.A.hand);
+  const r=AN.A&&AN.A.reps.find(r=>Math.abs(r.t-v.currentTime)<.05);
+  if(r){ ctx.fillStyle='rgba(10,22,48,.85)'; ctx.fillRect(10,10,92,30); ctx.fillStyle='#d9f23c'; ctx.font="700 18px 'Barlow Condensed',sans-serif"; ctx.fillText(AN.A.vision?'SWING':'CONTACT',20,31); }
+}
+function anaTop(){
+  if(window.claude&&AN.id==='auto') AN.id='forehand';
+  const S=strokeById(AN.id);
+  strip($('#anaStrip'),S.id,id=>{ AN.id=id; LS.set('anaStroke',id); anaTop(); if(AN.A&&AN.lastFrames) reanalyze(); else if(AN.url&&!AN.busy){ $('#anaBtn').textContent='Analyze again as '+strokeById(id).short; $('#anaBtn').classList.remove('hidden'); } },window.claude?[]:[AUTO]);
+  $('#anaFoot').textContent=window.claude?'Feedback comes from Claude looking at frames from your clip, so it judges what it can see: film side-on with your whole body in frame.':'Measurements come from a pose model running on your phone and are estimates. Angles read best with a side-on camera at hip height.';
+  if(window.claude) $('#capNote').textContent='Recording opens your phone\'s camera. When you stop, the clip comes back here. Frames from each swing go to Claude for a technique review, and you hear the feedback. Clips up to 20 seconds work best.';
+  $('#filmTip').textContent=' '+S.film;
+}
+function once(el,ev,ms=6000){return new Promise(r=>{const f=()=>{el.removeEventListener(ev,f);r(true);};el.addEventListener(ev,f);setTimeout(()=>{el.removeEventListener(ev,f);r(false);},ms);});}
+async function loadVideo(file){
+  if(!file) return; AN.cancel=true; Voice.stop();
+  if(AN.url) URL.revokeObjectURL(AN.url);
+  AN.url=URL.createObjectURL(file); AN.A=null; AN.U=null; AN.lastFrames=null; AN.kv=null;
+  $('#results').classList.add('hidden'); $('#ticks').innerHTML=''; $('#player').classList.remove('hidden');
+  const v=$('#vid'); v.src=AN.url; v.load();
+  await once(v,'loadedmetadata');
+  if(!v.videoWidth){ await once(v,'loadeddata',4000); }
+  await seekTo(v,Math.min(.05,(v.duration||1)/2)); drawOverlay(true);
+  $('#player').scrollIntoView({behavior:'smooth',block:'start'});
+  if((v.duration||0)<=20.5) analyzeRange(0,v.duration||0);
+  else { $('#anaBtn').classList.remove('hidden'); $('#anaBtn').textContent='Analyze 20 s from here'; showBusyMsg('Long clip: move to the part you want and tap Analyze. 20 seconds are analysed at a time.'); }
+}
+function showBusy(txt,p){ $('#busy').classList.remove('hidden'); $('#busyTxt').textContent=txt; $('#busyBar').style.width=Math.round((p||0)*100)+'%'; $('#busyStop').classList.toggle('hidden',!AN.busy); }
+function showBusyMsg(txt){ showBusy(txt,0); $('#busyBar').parentElement.classList.add('hidden'); }
+function hideBusy(){ $('#busy').classList.add('hidden'); $('#busyBar').parentElement.classList.remove('hidden'); }
+async function analyzeRange(t0,t1){
+  if(AN.busy) return; AN.busy=true; AN.cancel=false; $('#anaBtn').classList.add('hidden');
+  const v=$('#vid'); v.pause(); vIcon(); const S=strokeById(AN.id);
+  try{
+    const sample=window.claude?await use('sample'):null;
+    if(sample){
+      AN.mode='vision'; showBusy('Finding your swings…',0);
+      const A=await visionAnalyze(v,t0,t1,S,(txt,p)=>showBusy(txt,p),()=>AN.cancel);
+      hideBusy(); finishVision(A);
+    } else if(!window.claude){
+      AN.mode='pose'; const kind=Settings.detail==='fast'?'lite':'full';
+      if(!Engine.lm[kind]) showBusy('Loading the pose engine (about 25 MB the first time)…',.02);
+      await getLandmarker(kind);
+      const frames=await sampleVideo(v,t0,t1,kind,p=>showBusy(`Reading your movement… ${Math.round(p*100)}%`,p),()=>AN.cancel);
+      AN.lastFrames=frames; hideBusy(); finishAnalysis(frames,true);
+    } else showBusyMsg('Video analysis needs Claude, which is not available in this view. You can still review the clip frame by frame.');
+  }catch(e){
+    if(String(e&&e.message)==='cancelled'){ hideBusy(); }
+    else { console.error(e); const msg=e&&e.code==='rate_limited'?'Too many analyses just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude analysis was not allowed. You can still review the clip frame by frame.':'The analysis did not work: '+(e&&e.message?e.message:e)+'.'; showBusyMsg(msg); }
+  }
+  AN.busy=false; $('#busyStop').classList.add('hidden');
+  if(v.duration>20.5){ $('#anaBtn').textContent='Analyze 20 s from here'; $('#anaBtn').classList.remove('hidden'); }
+}
+function finishVision(A){
+  AN.A=A; AN.U=summarize(A); AN.rep=-1; AN.lastFrames=null;
+  const dur=$('#vid').duration||1;
+  $('#ticks').innerHTML=A.reps.map(r=>`<i class="tick" style="left:${(100*r.t/dur).toFixed(2)}%"></i>`).join('');
+  renderResults();
+  if(A.reps.length){ $('#vid').currentTime=A.reps[0].t; }
+  if(A.reps.length&&AN.U.overall!=null){ saveSession(); if(A.review&&A.review.summary) saveAiToLast(A.review.summary); }
+  Voice.speak((A.review&&A.review.spoken)||summaryText());
+}
+function reanalyze(){ if(AN.lastFrames) finishAnalysis(AN.lastFrames,false); }
+function finishAnalysis(frames,isNew){
+  const S=strokeById(AN.id);
+  AN.A=analyzeFrames(frames.map(f=>({...f})),S,Settings.hand,'auto'); AN.U=summarize(AN.A); AN.rep=-1;
+  const dur=$('#vid').duration||1;
+  $('#ticks').innerHTML=AN.A.reps.map(r=>`<i class="tick" style="left:${(100*r.t/dur).toFixed(2)}%"></i>`).join('');
+  renderResults();
+  if(AN.A.reps.length){ const v=$('#vid'); v.currentTime=AN.A.reps[0].t; }
+  drawOverlay(true);
+  if(isNew&&AN.A.reps.length&&AN.U.overall!=null) saveSession();
+  if(isNew) Voice.speak(summaryText());
+}
+function summaryText(){
+  const A=AN.A,U=AN.U; if(!A||!A.reps.length) return (A&&A.notes[0])||''; if(A.review&&A.review.spoken) return A.review.spoken;
+  if(strokeById(AN.id).id==='ready'){ let s=`Ready position score ${U.overall}.`; if(U.topFix) s+=' '+U.topFix.rep.say; else s+=' Nicely set.'; return s; }
+  let s=strokeById(AN.id).id==='auto'?`${mix(A.reps).map(([k,n])=>n+' '+nameOf(k,n)).join(', ')}. Score ${U.overall}.`:`${A.reps.length} ${A.reps.length===1?'swing':'swings'} analysed. Score ${U.overall}.`;
+  if(U.strength) s+=` Good: ${U.strength.rep.ok}`;
+  s+=U.topFix?` Work on this first: ${U.topFix.rep.say}`:' Everything I measured looks solid. Keep grooving it.';
+  return s;
+}
+function renderResults(){
+  const A=AN.A,U=AN.U,S=strokeById(AN.id); $('#results').classList.remove('hidden');
+  const has=A.reps.length>0;
+  const sc=has?U.overall:null; $('#ringNum').textContent=sc==null?'–':sc;
+  $('#ringArc').setAttribute('stroke-dasharray',`${(2*Math.PI*43*(sc||0)/100).toFixed(1)} 999`);
+  const mixed=has&&S.id==='auto', kinds=mixed?mix(A.reps):[];
+  if(mixed&&kinds.length>1&&AN.rep<0) AN.rep=0;
+  $('#sumH').textContent=mixed?`${A.reps.length} ${A.reps.length===1?'swing':'swings'} · ${kinds.map(([k,n])=>n+' '+nameOf(k,n)).join(', ')}`:!has?'No swing found':A.vision&&S.id!=='ready'?`${A.reps.length} ${A.reps.length===1?'swing':'swings'} reviewed · ${S.short}`:S.id==='ready'?'Ready position':`${A.reps.length} ${A.reps.length===1?'swing':'swings'} · ${S.short}`;
+  $('#sumP').textContent=!has?(A.notes[0]||''):(U.topFix?`Work on first: ${U.topFix.label.toLowerCase()}. `+(U.strength?`Already good: ${U.strength.label.toLowerCase()}.`:''):'Everything measured is on target. Film another set to confirm.');
+  const notes=[...A.notes.slice(has?0:1)];
+  if(has&&!A.vision&&A.view!=='side'&&S.checks.some(c=>c[0]==='ahead')) notes.push('The camera was not side-on, so contact position is a rougher estimate.');
+  $('#sumNotes').textContent=notes.join(' '); $('#sumNotes').classList.toggle('hidden',!notes.length);
+  ['#repStrip','#kf','#checks'].forEach(s=>$(s).classList.toggle('hidden',!has)); $$('#results .sec-h').forEach(h=>h.classList.toggle('hidden',!has));
+  const vis=!!A.vision; $('#aiCard').classList.toggle('hidden',!has||(!vis&&(!AN.sampleOk||!A.fr)));
+  $('#aiTitle').textContent=vis?'Coach\'s review':'AI coach review'; $('#aiIntro').classList.toggle('hidden',vis); $('#aiBtn').classList.toggle('hidden',vis);
+  if(vis&&A.review) renderReview(A.review); else if(!vis) $('#aiOut').innerHTML='';
+  $('#kfH').textContent=vis?'Your swing vs the model':'You vs the model'; $('#chkH').textContent=vis?'What the coach saw':'What I measured';
+  if(!has) return;
+  $('#repStrip').innerHTML=(A.reps.length>1&&!(mixed&&kinds.length>1)?`<button class="chip" data-r="-1" aria-pressed="${AN.rep<0}">All swings</button>`:'')+A.reps.map((r,i)=>`<button class="chip" data-r="${i}" aria-pressed="${AN.rep===i||(A.reps.length===1)}">${S.id==='ready'?'Clip':(mixed?(i+1)+' · '+strokeById(r.stroke).short:'Swing '+(i+1))} · ${r.score??'–'}</button>`).join('');
+  renderRep();
+}
+function selRep(){ const A=AN.A; if(AN.rep>=0) return A.reps[AN.rep]; const sorted=[...A.reps].sort((a,b)=>(a.score??0)-(b.score??0)); return sorted[Math.floor((sorted.length-1)/2)]; }
+function renderRep(){
+  const A=AN.A,U=AN.U;
+  let rows;
+  if(AN.rep<0&&A.reps.length>1) rows=U.list.map(g=>{ const r=g.rep, c=g.counts, n=c.good+c.close+c.fix; return {...r,status:g.status,val:r.val+(n>1?` · good on ${c.good} of ${n}`:'')}; });
+  else rows=(AN.rep<0?A.reps[0]:A.reps[AN.rep]).checks;
+  const order={fix:0,close:1,good:2,info:3}; rows=[...rows].sort((a,b)=>order[a.status]-order[b.status]||(b.w-a.w));
+  const word={good:'Good',close:'Close',fix:'Fix',info:'Info'};
+  $('#checks').innerHTML=rows.map(r=>`<li class="${r.status}"><i class="dot"></i><div><b>${esc(r.label)}<span class="tag">${word[r.status]}</span></b><div class="v">${esc(r.val)}</div><div class="tg">Target: ${esc(r.target)}</div>${r.status==='good'?(r.ok?`<div class="tip">${esc(r.ok)}</div>`:''):(r.tip?`<div class="tip">${esc(r.tip)}</div>`:'')}</div>${(r.status!=='good'&&r.say)?`<button class="ib" data-say="${esc(r.say)}" aria-label="Say it">${SPK}</button>`:'<span></span>'}</li>`).join('');
+  drawKeyframes(selRep());
+}
+const kfTimes=S=>{ const c=(S.ball||[]).find(b=>b[1]==='c'); if(!c) return [.1,.38,.46]; return [c[0]-.2,c[0],c[0]+.15]; };
+function drawCover(cv,src){ const dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth||120, H=cv.clientHeight||160; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); const ctx=cv.getContext('2d'); const s=Math.max(cv.width/src.width,cv.height/src.height), w=src.width*s, h=src.height*s; ctx.fillStyle='#000'; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(src,(cv.width-w)/2,(cv.height-h)/2,w,h); }
+async function drawKeyframes(rep){
+  if(AN.A.vision){ const S=strokeById(AN.id), mt=kfTimes(S), names=S.id==='ready'?['Early','Middle','Late']:['Preparation','Contact','Finish'];
+    $('#kf').innerHTML=names.map((n,i)=>`<figure><canvas class="you" id="kfy${i}"></canvas><canvas class="model" id="kfm${i}"></canvas><figcaption>${n}<span>you · ${rep.times[i].toFixed(2)} s</span></figcaption></figure>`).join('');
+    for(let i=0;i<3;i++){ drawCover($('#kfy'+i),rep.frames[i]); drawStage($('#kfm'+i),S,S.id==='ready'?.1:mt[i],{compact:true,trail:false}); }
+    return; }
+  const S=strokeById(rep.stroke||AN.id), fr=AN.A.fr, names=S.id==='ready'?['Ready','Split','Land']:['Preparation','Contact','Finish'];
+  const idx=S.id==='ready'?[rep.c,rep.c,rep.c]:[rep.p,rep.c,rep.f], mt=kfTimes(S);
+  $('#kf').innerHTML=names.map((n,i)=>`<figure><canvas class="you" id="kfy${i}"></canvas><canvas class="model" id="kfm${i}"></canvas><figcaption>${n}<span>${S.id==='ready'&&i?'model':'you · '+fr[idx[i]].t.toFixed(2)+' s'}</span></figcaption></figure>`).join('');
+  for(let i=0;i<3;i++) drawStage($('#kfm'+i),S,mt[i],{compact:true,trail:false});
+  if(!AN.kv){ AN.kv=document.createElement('video'); AN.kv.muted=true; AN.kv.playsInline=true; AN.kv.preload='auto'; AN.kv.src=AN.url; await once(AN.kv,'loadeddata',5000); }
+  const token=AN.kfToken=Math.random();
+  for(let i=0;i<3;i++){ if(S.id==='ready'&&i) { $('#kfy'+i).style.display='none'; continue; } await seekTo(AN.kv,fr[idx[i]].t); if(token!==AN.kfToken) return; cropDraw($('#kfy'+i),AN.kv,fr[idx[i]]); }
+}
+function cropDraw(cv,v,f,W0,H0){
+  const dpr=Math.min(2,devicePixelRatio||1), W=W0||cv.clientWidth||120, H=H0||cv.clientHeight||160;
+  cv.width=Math.round(W*(W0?1:dpr)); cv.height=Math.round(H*(W0?1:dpr)); const ctx=cv.getContext('2d'); const k=cv.width/W; ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; if(f&&f.P) for(let i=0;i<33;i++){ if(f.V[i]<.3) continue; x0=Math.min(x0,f.P[i*2]);x1=Math.max(x1,f.P[i*2]);y0=Math.min(y0,f.P[i*2+1]);y1=Math.max(y1,f.P[i*2+1]); }
+  if(x0>x1){x0=0;y0=0;x1=v.videoWidth;y1=v.videoHeight;}
+  let bw=(x1-x0)*1.5, bh=(y1-y0)*1.3, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  if(bw/bh>W/H) bh=bw*H/W; else bw=bh*W/H;
+  const s=W/bw, sx=cx-bw/2, sy=cy-bh/2;
+  try{ ctx.drawImage(v,sx,sy,bw,bh,0,0,W,H); }catch(e){}
+  drawSkel(ctx,f,(x,y)=>[(x-sx)*s,(y-sy)*s],AN.A.hand,Math.max(.6,Math.min(1.4,W/200)));
+}
+// ---- AI coach review (sample capability)
+function renderReview(j){
+  $('#aiOut').innerHTML=`<p style="margin:12px 0 0">${esc(j.summary)}</p>`+
+    (j.good&&j.good.length?`<h4>Keep doing</h4><ul>${j.good.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')+
+    (j.fixes&&j.fixes.length?`<h4>Fix next</h4><ul>${j.fixes.map(f=>`<li><b>${esc(f.title)}</b>: ${esc(f.why)} <span class="cue">${esc(f.cue)}</span></li>`).join('')}</ul>`:'')+
+    (j.drill?`<h4>Drill</h4><p style="margin:0">${esc(j.drill)}</p>`:'')+
+    `<button class="btn" style="margin-top:12px" data-say="${esc(j.spoken||j.summary)}">${SPK}Hear it</button>`;
+}
+async function aiReview(){
+  const sample=await use('sample'); const out=$('#aiOut'), btn=$('#aiBtn'); if(!sample){ $('#aiCard').classList.add('hidden'); return; }
+  const S=strokeById(AN.id), rep=selRep(), fr=AN.A.fr;
+  btn.disabled=true; out.innerHTML='<p class="note">Preparing frames…</p>';
+  let images=[]; try{ const lim=sample.limits?await sample.limits():null; if(lim&&lim.images){ for(const i of [rep.p,rep.c,rep.f]){ await seekTo(AN.kv,fr[i].t); const cv=document.createElement('canvas'); cropDraw(cv,AN.kv,fr[i],480,640); images.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85))); } images=images.filter(Boolean); } }catch(e){ images=[]; }
+  const metrics=rep.checks.map(c=>`- ${c.label}: ${c.val} (target ${c.target}) → ${c.status}`).join('\n');
+  const prompt=`You are an experienced padel coach reviewing a recreational beginner's ${S.name} (${Settings.hand==='R'?'right':'left'}-handed).
+${images.length?`Attached are ${images.length} frames from one swing, cropped around the player with a pose-tracking overlay (yellow = hitting arm): preparation, contact, finish.`:'No images are available; use the measurements only.'}
+Measurements from the app's pose model (estimates from a phone video, camera view: ${AN.A.view==='side'?'side-on':'not side-on'}):
+${metrics}
+Model technique for this stroke: ${S.phases.map(p=>p[1]+': '+p[2]).join(' ')}
+Give feedback a beginner can act on at their next session. Base it on what is visible in the frames and on the measurements; do not claim things you cannot see (grip, spin, ball direction) and say so if the angle limits what you can judge.
+Reply with only a JSON object: {"summary":"two sentences","good":["one or two specific strengths"],"fixes":[{"title":"short name","why":"one sentence","cue":"3 to 6 word cue to repeat while playing"}],"drill":"one drill, one or two sentences","spoken":"under 45 words, friendly, what to focus on next"}. Order fixes by priority, at most three.`;
+  out.innerHTML='<p class="note">The coach is looking at your swing…</p>';
+  try{
+    const r=await sample(prompt,images.length?{images,modelTier:'default'}:{modelTier:'default'});
+    const m=String(r.text||'').match(/\{[\s\S]*\}/); const j=JSON.parse(m?m[0]:r.text);
+    renderReview(j);
+    saveAiToLast(j.summary);
+    Voice.speak(j.spoken||j.summary);
+  }catch(e){
+    if(e&&e.code==='not_granted'){ $('#aiCard').classList.add('hidden'); }
+    out.innerHTML=`<p class="note">${e&&e.code==='rate_limited'?'Too many reviews just now. Try again in a minute.':'The review did not come through'+(e&&e.message?': '+esc(e.message):'')+'.'}</p>`;
+  }
+  btn.disabled=false;
+}
+// ---- live coach (only where the page may use the camera)
+function cameraAllowed(){ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return false; const pp=document.permissionsPolicy||document.featurePolicy; if(pp&&pp.allowsFeature) return pp.allowsFeature('camera'); try{return window.top===window.self;}catch(e){return false;} }
+const LV={on:false,stream:null,buf:[],all:[],lastRep:0,reps:[],lastVT:-1,lastEval:0,lm:null,facing:'environment',rec:null,chunks:[],mime:'',t0:0,wl:null};
+async function openCam(){
+  if(LV.stream) LV.stream.getTracks().forEach(t=>t.stop());
+  LV.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:LV.facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false});
+  const v=$('#lvid'); v.srcObject=LV.stream; try{await v.play();}catch(e){}
+  $('#live').classList.toggle('mirror',LV.facing==='user');
+}
+function startRec(){
+  LV.rec=null; LV.chunks=[];
+  try{ const mt=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t)); if(!mt) return;
+    LV.rec=new MediaRecorder(LV.stream,{mimeType:mt,videoBitsPerSecond:2500000}); LV.mime=mt; LV.rec.ondataavailable=e=>{ if(e.data&&e.data.size) LV.chunks.push(e.data); }; LV.rec.start(1000); }catch(e){ LV.rec=null; }
+}
+function liveReset(){ LV.buf=[]; LV.all=[]; LV.reps=[]; LV.lastRep=0; LV.lastVT=-1; resetTrack(); $('#lReps').textContent='0 swings'; $('#lScore').textContent='–'; $('#lSay').textContent=''; }
+async function startLive(){
+  audioUnlock(); const S=strokeById(AN.id); $('#live').classList.remove('hidden'); $('#lName').textContent=S.id==='auto'?'Auto-detect':S.short; liveReset();
+  try{ await openCam(); }catch(e){ $('#lStat').textContent='Camera not available: '+e.message; return; }
+  $('#lStat').textContent='Loading pose engine…';
+  try{ LV.lm=await getLandmarker(Settings.detail==='fast'?'lite':'full'); }catch(e){ $('#lStat').textContent='Pose engine failed: '+e.message; return; }
+  try{ navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>LV.wl=w).catch(()=>{}); }catch(e){}
+  LV.on=true; LV.t0=performance.now(); startRec();
+  Voice.speak(S.id==='auto'?'Live coach on. I\'ll recognise each shot and coach you after every swing. Step back so I can see all of you.':`Live coach on. ${S.name}. Step back so I can see all of you, then start hitting.`);
+  liveLoop();
+}
+async function flipCam(){ if(!LV.stream) return; const was=LV.on; LV.on=false; if(LV.rec&&LV.rec.state!=='inactive') LV.rec.stop(); LV.facing=LV.facing==='user'?'environment':'user'; liveReset();
+  try{ await openCam(); }catch(e){ $('#lStat').textContent='Camera not available: '+e.message; return; } LV.t0=performance.now(); startRec(); LV.on=was||!!LV.lm; if(LV.on) liveLoop(); }
+async function stopLive(){
+  const wasOn=LV.on||!!LV.stream; LV.on=false; Voice.stop(); try{LV.wl&&LV.wl.release();}catch(e){}
+  let blob=null; const rec=LV.rec;
+  if(rec&&rec.state!=='inactive'){ await new Promise(r=>{rec.onstop=r; try{rec.stop();}catch(e){r();} setTimeout(r,3000);}); }
+  if(LV.chunks.length) blob=new Blob(LV.chunks,{type:LV.mime||'video/webm'});
+  if(LV.stream) LV.stream.getTracks().forEach(t=>t.stop()); LV.stream=null; $('#live').classList.add('hidden');
+  if(wasOn&&blob&&LV.all.length>30&&LV.reps.length){ location.hash='#analyze'; await loadRecorded(blob,LV.all); }
+  else if(LV.reps.length) Voice.speak(`${LV.reps.length} swings.`);
+}
+async function loadRecorded(blob,frames){
+  AN.cancel=true; if(AN.url) URL.revokeObjectURL(AN.url);
+  AN.url=URL.createObjectURL(blob); AN.A=null; AN.U=null; AN.kv=null; AN.src='live';
+  $('#results').classList.add('hidden'); $('#ticks').innerHTML=''; $('#player').classList.remove('hidden'); hideBusy();
+  const v=$('#vid'); v.src=AN.url; v.load(); await once(v,'loadedmetadata');
+  if(!isFinite(v.duration)){ v.currentTime=1e7; await once(v,'durationchange',3000); v.currentTime=0; await once(v,'seeked',2000); }
+  AN.mode='pose'; AN.lastFrames=frames; finishAnalysis(frames,true); AN.src='clip';
+}
+function liveLoop(){
+  if(!LV.on) return; requestAnimationFrame(liveLoop);
+  const v=$('#lvid'); if(v.readyState<2||v.currentTime===LV.lastVT) return; LV.lastVT=v.currentTime;
+  const now=performance.now(); Engine.ts=Math.max(Engine.ts+1,Math.round(now));
+  let res=null; try{res=LV.lm.detectForVideo(v,Engine.ts);}catch(e){}
+  const g=grabPose(res,v.videoWidth,v.videoHeight), fr={t:(now-LV.t0)/1000,...(g||{})};
+  LV.buf.push(fr); if(LV.all.length<36000) LV.all.push(fr);
+  while(LV.buf.length&&LV.buf[0].t<fr.t-3.5) LV.buf.shift();
+  const cv=$('#lcv'), dpr=Math.min(2,devicePixelRatio||1), W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const s=Math.min(W/v.videoWidth,H/v.videoHeight), ox=(W-v.videoWidth*s)/2, oy=(H-v.videoHeight*s)/2;
+  drawSkel(ctx,g,(x,y)=>[ox+x*s,oy+y*s]);
+  $('#lStat').textContent=g?'Tracking you':'Step into the frame';
+  if(now-LV.lastEval>160){ LV.lastEval=now; liveEval(); }
+}
+function liveEval(){
+  const S=strokeById(AN.id); if(S.id==='ready'||LV.buf.length<12) return;
+  const A=analyzeFrames(LV.buf.map(f=>({...f})),S,Settings.hand,'auto'), end=LV.buf[LV.buf.length-1].t;
+  const r=A.reps.filter(r=>r.t<end-.45&&r.t>LV.lastRep+.6).pop(); if(!r) return;
+  LV.lastRep=r.t;
+  const fix=r.checks.filter(c=>c.w>=.7&&(c.status==='fix'||c.status==='close')).sort((a,b)=>(a.status==='fix'?0:1)-(b.status==='fix'?0:1))[0];
+  LV.reps.push({stroke:r.stroke,score:r.score,fix:fix&&fix.label});
+  const n=LV.reps.length, avg=Math.round(LV.reps.reduce((a,x)=>a+(x.score||0),0)/n);
+  $('#lReps').textContent=`${n} ${n===1?'swing':'swings'} · avg ${avg}`; $('#lScore').textContent=r.score??'–';
+  const name=S.id==='auto'?nameOf(r.stroke):'';
+  const line=fix?fix.say:pick(['Good one.','Nice. Same again.','That\'s it.','Good contact.']);
+  const text=(name?name.charAt(0).toUpperCase()+name.slice(1)+'. ':'')+line;
+  $('#lSay').textContent=text; Voice.speak(text,{quick:true});
+}
+// ================= DRILLS =================
+function renderDrills(){
+  $('#drillList').innerHTML=DRILLS.map(d=>`<div class="dc"><span class="meta">${esc(strokeById(d.stroke).name)}</span><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p><button class="btn primary" data-drill="${d.id}">Set up</button></div>`).join('');
+}
+function openDrill(id){
+  const d=DRILLS.find(x=>x.id===id); if(!d) return;
+  const cfg=Object.assign({sets:3,reps:10,tempo:1,rest:30,secs:45},LS.get('drill.'+id,{}));
+  const segH=(name,opts,val)=>`<div class="row"><label>${name}</label><div class="seg" data-k="${name}">${opts.map(o=>`<button data-v="${o[0]}" aria-pressed="${String(o[0])===String(val)}">${o[1]}</button>`).join('')}</div></div>`;
+  $('#sheetHost').innerHTML=`<div class="sheet" id="sheet"><div><h3>${esc(d.name)}</h3><p style="margin:0">${esc(d.desc)}</p>
+   ${segH('Sets',[[1,1],[2,2],[3,3],[4,4],[5,5]],cfg.sets)}
+   ${d.block?segH('Seconds per set',[[30,30],[45,45],[60,60],[90,90]],cfg.secs):segH('Reps per set',[[5,5],[8,8],[10,10],[15,15]],cfg.reps)+segH('Tempo',[[0,'Slow'],[1,'Normal'],[2,'Fast']],cfg.tempo)}
+   ${segH('Rest',[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']],cfg.rest)}
+   <p class="note" style="margin:0">${Voice.mode(true)?'Calls use '+(Voice.mode(true)==='claude'?'the Claude voice':'your phone\'s voice')+'. Change it in Settings.':'Voice is off in Settings: you\'ll get beeps and on-screen calls.'}</p>
+   <div style="display:flex;gap:10px"><button class="btn primary" id="dStart" style="flex:1">Start</button><button class="btn" id="dCancel">Cancel</button></div></div></div>`;
+  const keys={'Sets':'sets','Reps per set':'reps','Tempo':'tempo','Rest':'rest','Seconds per set':'secs'};
+  $$('#sheet .seg').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button'); if(!b) return; sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); cfg[keys[sg.dataset.k]]=Number(b.dataset.v);});
+  $('#dCancel').onclick=()=>{$('#sheetHost').innerHTML='';};
+  $('#sheet').onclick=e=>{ if(e.target.id==='sheet') $('#sheetHost').innerHTML=''; };
+  $('#dStart').onclick=()=>{ LS.set('drill.'+id,cfg); $('#sheetHost').innerHTML=''; runDrill(d,cfg); };
+}
+function buildDrill(d,cfg){
+  const ev=[]; const say=(at,text,x={})=>ev.push({at,text,...x}); let t=1.6;
+  say(1.6,'3',{beep:1,call:'3'}); say(2.4,'2',{beep:1,call:'2'}); say(3.2,'1',{beep:1,call:'1'}); t=4.2;
+  for(let s=1;s<=cfg.sets;s++){
+    if(d.block){ const Ls=cfg.secs; say(t,`Set ${s}. Rally for ${Ls} seconds. Go!`,{beep:2,call:'Go!',set:s}); let c=t+8; while(c<t+Ls-12){ say(c,pick(d.cues),{call:true,set:s}); c+=9+Math.random()*4; } if(Ls>=30) say(t+Ls-10,'Ten seconds.',{set:s}); say(t+Ls,'Stop.',{beep:2,call:'Stop',set:s}); t+=Ls+1.5; }
+    else { const len=d.len[cfg.tempo]; for(let r=1;r<=cfg.reps;r++){ for(const [o,w] of d.rep()){ if(w==='beep') ev.push({at:t+o,beep:1,set:s,rep:r}); else say(t+o,w,{call:true,set:s,rep:r}); } t+=len; } }
+    if(s<cfg.sets){ say(t+.4,`Rest ${cfg.rest} seconds.`,{call:'Rest',set:s}); if(cfg.rest>10) say(t+cfg.rest-4.5,'Next set in three.',{call:'Get set'}); t+=cfg.rest; }
+  }
+  say(t+.6,'Done. Nice work.',{call:'Done',end:true});
+  return {ev:ev.sort((a,b)=>a.at-b.at),total:t+.6};
+}
+const Run={on:false,paused:false,t0:0,acc:0,pAt:0,i:0,ev:[],total:0,timer:0,wl:null,d:null,cfg:null};
+function runDrill(d,cfg){
+  audioUnlock(); const {ev,total}=buildDrill(d,cfg);
+  Object.assign(Run,{on:true,paused:false,t0:performance.now(),acc:0,i:0,ev,total,d,cfg,repAt:null,rep:0});
+  const host=document.createElement('div'); host.className='run'; host.id='run';
+  host.innerHTML=`<div><div class="meta"><span>${esc(d.name)}</span><span id="runPos"></span></div><div class="pbar"><i id="runBar"></i></div></div><div class="mid"><canvas id="runCv" aria-hidden="true"></canvas><div class="call" id="runCall">Get ready</div></div><div><div class="sub" id="runSub"></div><div class="btns" style="margin-top:16px"><button class="btn" id="runPause">Pause</button><button class="btn primary" id="runStop">Stop</button></div></div>`;
+  document.body.appendChild(host);
+  Voice.speak('Get ready.',{quick:true});
+  try{ navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>Run.wl=w).catch(()=>{}); }catch(e){}
+  $('#runPause').onclick=()=>{ if(!Run.paused){Run.paused=true;Run.pAt=performance.now();Voice.stop();$('#runPause').textContent='Resume';} else {Run.acc+=performance.now()-Run.pAt;Run.paused=false;$('#runPause').textContent='Pause';} };
+  $('#runStop').onclick=endRun;
+  Run.timer=setInterval(runTick,40);
+}
+function runTick(){
+  if(!Run.on||Run.paused) return;
+  const e=(performance.now()-Run.t0-Run.acc)/1000;
+  while(Run.i<Run.ev.length&&Run.ev[Run.i].at<=e){ const x=Run.ev[Run.i++];
+    if(x.beep) beep(x.beep===2?620:900,x.beep===2?.28:.09);
+    if(x.text) Voice.speak(x.text,{quick:true});
+    if(x.call) $('#runCall').textContent=x.call===true?x.text:x.call;
+    if(x.rep&&x.rep!==Run.rep){Run.rep=x.rep;Run.repAt=x.at;} if(x.call==='Rest'||x.end) Run.repAt=null;
+    if(x.set) $('#runPos').textContent=`Set ${x.set} of ${Run.cfg.sets}`+(x.rep?` · rep ${x.rep} of ${Run.cfg.reps}`:'');
+    if(x.end){ $('#runSub').textContent='Session complete'; setTimeout(endRun,2500); }
+  }
+  $('#runBar').style.width=Math.min(100,100*e/Math.max(1,Run.total))+'%';
+  const RS=strokeById(Run.d.stroke), len=Run.d.block?RS.dur:Run.d.len[Run.cfg.tempo];
+  const rt=Run.d.block?((e%RS.dur)/RS.dur):(Run.repAt==null?0:Math.min(.999,(e-Run.repAt)/len));
+  drawStage($('#runCv'),RS,rt,{colors:{...cssVars(),sky1:'#2a6ad4',sky2:'#1b4fa6'},trail:true});
+  const left=Math.max(0,Math.ceil(Run.total-e)); $('#runSub').textContent=Run.i>=Run.ev.length?'Session complete':`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left`;
+}
+function endRun(){ if(!Run.on) return; Run.on=false; clearInterval(Run.timer); Voice.stop(); try{Run.wl&&Run.wl.release();}catch(e){} const r=$('#run'); r&&r.remove(); }
+
+// ================= PROGRESS =================
+const Store={col:null,ready:null,
+  init(){ this.ready=(async()=>{ const db=await use('db'), user=await use('user'); if(db&&user){ try{ const id=await user.id(); if(id) this.col=db.collection('data/users/'+id); }catch(e){} } })(); return this.ready; },
+  async list(){ await Promise.race([this.ready,sleep(10000)]); if(this.col){ try{ const snap=await Promise.race([this.col.orderBy('ts','desc').limit(100).get(),sleep(10000).then(()=>null)]); if(snap&&!(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)) return {items:snap.docs.map(d=>d.data()),where:'cloud'}; }catch(e){ console.warn(e); } } return {items:LS.get('sessions',[]),where:'local'}; },
+  async save(s){ const loc=LS.get('sessions',[]).filter(x=>x.id!==s.id); loc.unshift(s); LS.set('sessions',loc.slice(0,100)); await Promise.race([this.ready,sleep(4000)]); if(this.col){ try{ await this.col.doc(s.id).set(s); }catch(e){ console.warn(e); } } },
+  async del(id){ LS.set('sessions',LS.get('sessions',[]).filter(x=>x.id!==id)); if(this.col){ try{ await this.col.doc(id).delete(); }catch(e){} } }
+};
+function saveSession(){
+  const A=AN.A, groups={};
+  for(const r of A.reps){ const k=r.stroke||AN.id; (groups[k]=groups[k]||[]).push(r); }
+  let last=null;
+  for(const [sid,reps] of Object.entries(groups)){
+    const U=summarize({reps}); if(U.overall==null) continue;
+    const s={id:'s'+Date.now().toString(36)+sid.slice(0,3),ts:Date.now(),stroke:sid,score:U.overall,reps:reps.length,fix:U.topFix?U.topFix.label:'',good:U.strength?U.strength.label:'',checks:Object.fromEntries(U.list.filter(g=>g.score!=null).map(g=>[g.id,Math.round(g.score*100)])),view:A.view,src:AN.src||'clip'};
+    Store.save(s); last=s;
+  }
+  AN.lastSession=last;
+}
+function saveAiToLast(text){ if(AN.lastSession){ AN.lastSession.ai=String(text).slice(0,400); Store.save(AN.lastSession); } }
+async function renderProgress(){
+  $('#pStrokes').innerHTML='<p class="note">Loading…</p>';
+  const {items,where}=await Store.list();
+  $('#pStore').textContent=where==='cloud'?'Saved to your account, private to you.':'Saved in this browser on this device.';
+  if(!items.length){ $('#pStrokes').innerHTML='<div class="empty">No sessions yet. Analyze a clip and its score lands here, so you can see each stroke improve.</div>'; $('#pHist').innerHTML=''; return; }
+  const by={}; for(const s of items) (by[s.stroke]=by[s.stroke]||[]).push(s);
+  $('#pStrokes').innerHTML=Object.entries(by).map(([id,arr])=>{ const S=strokeById(id), sc=arr.map(x=>x.score).filter(x=>x!=null), last=arr[0]; const series=[...arr].reverse().slice(-12);
+    return `<div class="pc"><h3>${esc(S.name)}</h3><div class="nums"><span><b>${last.score??'–'}</b>latest</span><span><b>${sc.length?Math.max(...sc):'–'}</b>best</span><span><b>${arr.length}</b>${arr.length===1?'session':'sessions'}</span></div><div class="bars" aria-label="Scores over time">${series.map(x=>`<i style="height:${Math.max(4,x.score||0)}%" title="${x.score}"></i>`).join('')}</div>${last.fix?`<span class="note" style="margin:0">Current focus: ${esc(last.fix.toLowerCase())}</span>`:''}</div>`; }).join('');
+  $('#pHist').innerHTML=items.map(s=>{ const d=new Date(s.ts); return `<li><span class="sc">${s.score??'–'}</span><div><b>${esc(strokeById(s.stroke).name)}</b> · ${s.reps} ${s.reps===1?'swing':'swings'}<div class="d">${d.toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}${s.fix?' · focus: '+esc(s.fix.toLowerCase()):''}</div>${s.ai?`<div class="d">${esc(s.ai)}</div>`:''}</div><button class="ib" data-del="${esc(s.id)}" aria-label="Delete session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join('');
+}
+
+// ================= SETTINGS =================
+function openSettings(){
+  const segH=(k,label,opts)=>`<div class="row"><label>${label}</label><div class="seg" data-k="${k}">${opts.map(o=>`<button data-v="${o[0]}" aria-pressed="${String(Settings[k])===String(o[0])}">${o[1]}</button>`).join('')}</div></div>`;
+  $('#sheetHost').innerHTML=`<div class="sheet" id="sheet"><div><h3>Settings</h3>
+   ${segH('hand','Hitting hand',[['R','Right'],['L','Left']])}
+   ${window.claude?segH('voice','Coach voice',[['auto','Auto'],['claude','Claude'],['device','Phone'],['off','Off']]):segH('voice','Coach voice',[['auto','On'],['off','Off']])}
+   ${window.claude?'<p class="note" style="margin:-6px 0 0">Auto uses the Claude voice for feedback and your phone\'s voice for quick drill calls, which respond faster.</p>':''}
+   ${segH('rate','Voice speed',[[.9,'Slower'],[1,'Normal'],[1.15,'Faster']])}
+   ${window.claude?'':segH('detail','Tracking model',[['accurate','Accurate'],['fast','Fast']])}
+   ${window.claude?'':'<p class="note" style="margin:-6px 0 0">Fast uses a smaller pose model: smoother live tracking on older phones, slightly less precise.</p><p class="note" style="margin:0">Pose tracking by Google MediaPipe (Apache 2.0). Video stays on your phone.</p>'}
+   <button class="btn primary" id="setDone">Done</button></div></div>`;
+  $$('#sheet .seg').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button'); if(!b) return; sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); const k=sg.dataset.k; Settings[k]=k==='rate'?Number(b.dataset.v):b.dataset.v; LS.set('settings',Settings); if(k==='hand') reanalyze(); });
+  $('#setDone').onclick=()=>{$('#sheetHost').innerHTML='';};
+  $('#sheet').onclick=e=>{ if(e.target.id==='sheet') $('#sheetHost').innerHTML=''; };
+}
+
+// ================= ROUTING + WIRING =================
+const VIEWS=['learn','analyze','drills','progress']; let route='learn';
+function go(){
+  const h=location.hash.slice(1); route=VIEWS.includes(h)?h:'learn';
+  $$('.view').forEach(v=>v.classList.toggle('hidden',v.dataset.view!==route));
+  $$('.tabs a').forEach(a=>{ if(a.dataset.tab===route) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(route!=='learn') stopWalk();
+  if(route==='analyze') anaTop();
+  if(route==='progress') renderProgress();
+  window.scrollTo(0,0);
+}
+function loop(ts){ requestAnimationFrame(loop); if(document.hidden){L.last=ts;return;} if(route==='learn') learnFrame(ts); else L.last=ts; if(route==='analyze'&&AN.A) drawOverlay(false); }
+function vIcon(){ const v=$('#vid'); $('#vIco').setAttribute('d',v.paused?'M8 5v14l11-7z':'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'); }
+
+$('#playBtn').onclick=()=>{ stopWalk(); L.playing=!L.playing; playIcon(); };
+seg($('#speedSeg'),.5,s=>{ L.speed=Number(s); });
+$('#prevPh').onclick=()=>jumpPhase(phaseIdx(strokeById(L.id),L.t-.001)-(L.playing?0:1));
+$('#nextPh').onclick=()=>jumpPhase(phaseIdx(strokeById(L.id),L.t)+1);
+$('#walkBtn').onclick=walk;
+$('#timeline').onclick=e=>{const b=e.target.closest('button'); if(b) jumpPhase(Number(b.dataset.i));};
+$('#sCues').onclick=e=>{ const sb=e.target.closest('[data-say]'); const li=e.target.closest('li'); if(!li) return; const S=strokeById(L.id), i=Number(li.dataset.i); jumpPhase(i); if(sb) Voice.speak(S.phases[i][1]+'. '+S.phases[i][2]); };
+$('#goRec').onclick=()=>{ AN.id=L.id; LS.set('anaStroke',L.id); location.hash='#analyze'; };
+$('#goDrill').onclick=()=>{ const S=strokeById(L.id); location.hash='#drills'; setTimeout(()=>openDrill(S.drills[0]),60); };
+$('#recIn').onchange=e=>{ loadVideo(e.target.files[0]); e.target.value=''; };
+$('#pickIn').onchange=e=>{ loadVideo(e.target.files[0]); e.target.value=''; };
+$('#anaBtn').onclick=()=>{ const v=$('#vid'); const d=v.duration||0; if(d<=20.5) analyzeRange(0,d); else analyzeRange(v.currentTime,Math.min(d,v.currentTime+20)); };
+$('#busyStop').onclick=()=>{ AN.cancel=true; };
+$('#vPlay').onclick=()=>{ const v=$('#vid'); if(v.paused){ v.playbackRate=Number($('#vSpeed [aria-pressed=true]')?.dataset.s||.25); v.play().catch(()=>{}); } else v.pause(); };
+$('#vid').addEventListener('play',vIcon); $('#vid').addEventListener('pause',vIcon); $('#vid').addEventListener('seeked',()=>drawOverlay(true));
+seg($('#vSpeed'),.25,s=>{ $('#vid').playbackRate=Number(s); });
+$('#vBack').onclick=()=>{ const v=$('#vid'); v.pause(); v.currentTime=Math.max(0,v.currentTime-1/30); };
+$('#vFwd').onclick=()=>{ const v=$('#vid'); v.pause(); v.currentTime=Math.min(v.duration||0,v.currentTime+1/30); };
+$('#vSkel').onclick=e=>{ const b=e.currentTarget; b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')); drawOverlay(true); };
+$('#scrub').oninput=e=>{ const v=$('#vid'); v.pause(); v.currentTime=(v.duration||0)*Number(e.target.value)/1000; };
+$('#repStrip').onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b) return; AN.rep=Number(b.dataset.r); $$('#repStrip .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b))); renderRep(); const r=selRep(); if(r){ $('#vid').pause(); $('#vid').currentTime=r.t; } };
+$('#sumSay').onclick=()=>Voice.speak(summaryText());
+$('#aiBtn').onclick=aiReview;
+$('#liveBtn').onclick=startLive; $('#lStop').onclick=stopLive; $('#lFlip').onclick=flipCam;
+$('#drillList').onclick=e=>{ const b=e.target.closest('[data-drill]'); if(b) openDrill(b.dataset.drill); };
+$('#pHist').onclick=async e=>{ const b=e.target.closest('[data-del]'); if(!b) return; b.disabled=true; await Store.del(b.dataset.del); renderProgress(); };
+$('#setBtn').onclick=openSettings;
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b&&!b.closest('#sCues')){ audioUnlock(); Voice.speak(b.dataset.say); } });
+document.addEventListener('pointerdown',audioUnlock,{once:true});
+window.addEventListener('hashchange',go);
+if(cameraAllowed()&&!window.claude){ $('#liveBtn').classList.remove('hidden'); $('#capNote').textContent='Live coach: prop the phone up side-on and play. It recognises each shot, calls out a fix after every swing, and records the session so you can review every swing afterwards. Or record or choose a clip for a full breakdown.'; }
+
+renderLearn(); renderDrills(); playIcon(); go(); requestAnimationFrame(loop);
+use('tts').then(t=>{ Voice.tts=t; });
+use('sample').then(s=>{ AN.sampleOk=!!s; if(AN.A) renderResults(); });
+Store.init();
+
+})();
+</script>
+</body>
+</html>

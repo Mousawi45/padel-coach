@@ -1,0 +1,16 @@
+{
+  "name": "Padel Coach",
+  "short_name": "Padel Coach",
+  "description": "Padel technique coach: animated stroke library, live pose-tracked coaching with voice feedback, video analysis and audio drills.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d56b8",
+  "theme_color": "#1d56b8",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
