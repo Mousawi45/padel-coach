@@ -50,7 +50,7 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
 <claude-header class="top">
   <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#d9f23c"/><path d="M6 13c8 3 8 11 0 14M34 13c-8 3-8 11 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
   <div><h1>Padel Coach</h1><div class="sub" id="topSub">Technique, one stroke at a time</div></div>
-  <div class="tools"><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="tools"><a class="btn hidden" id="fullLink" href="https://mousawi45.github.io/padel-coach/" target="_blank" rel="noopener" style="min-height:46px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;padding:8px 12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Full app</a><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </claude-header>
 
 <style>
@@ -108,7 +108,7 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
       <ol class="cues" id="sCues"></ol>
       <h3>Common mistakes</h3>
       <ul class="mist" id="sMist"></ul>
-      <div class="actions"><button class="btn primary" id="goRec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Record this stroke</button><button class="btn" id="goDrill">Drill it with audio</button></div>
+      <div class="actions"><button class="btn primary" id="goRec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Record this stroke</button><button class="btn" id="goDrill">Drill it with audio</button><button class="btn blue hidden" id="goLive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>Live coach it</button></div>
       <p class="note">Grip for every shot: continental. Hold the racket as if you were shaking hands with its edge.</p>
     </div>
   </div>
@@ -149,12 +149,12 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
 .ai h4{margin:12px 0 4px;font-size:15px}.ai ul{margin:0;padding-left:20px}.ai .cue{display:inline-block;background:var(--ball);color:var(--ballInk);border-radius:6px;padding:0 6px;font-weight:600;font-size:14px}
 .sec-h{font-size:22px;margin:6px 0 0}
 </style>
-<section class="view wrap hidden" id="v-analyze" data-view="analyze">
+<section class="view wrap hidden" id="v-analyze" data-view="coach">
   <div class="strip" id="anaStrip" role="group" aria-label="Stroke to analyze"></div>
   <div class="ana">
     <div class="film">
       <svg viewBox="0 0 92 70" aria-hidden="true"><rect x="0" y="56" width="92" height="14" rx="3" fill="#1d56b8"/><circle cx="22" cy="18" r="6" fill="currentColor"/><path d="M22 24v16M22 28l-9 7M22 28l10 5M22 40l-7 16M22 40l8 16" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="62" y="34" width="22" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="73" cy="41" r="3.5" fill="currentColor"/><path d="M73 48v8" stroke="currentColor" stroke-width="3"/><path d="M58 41H36" stroke="#d9f23c" stroke-width="3" stroke-dasharray="4 4"/></svg>
-      <div><b>How to film</b><span id="filmTip"></span></div>
+      <div><b>How to film</b><span id="filmTip"></span><span class="note" style="display:block;margin-top:6px">60 fps (120 for overheads). Long-press the preview to lock focus and exposure. Don't film through glass.</span></div>
     </div>
     <div class="cap">
       <label class="btn primary"><input type="file" accept="video/*" capture="environment" id="recIn" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Record a clip</label>
@@ -229,8 +229,19 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
 .hist .d{font-size:13px;color:var(--mute)}.hist .ib{width:40px;height:40px}
 .empty{padding:28px 18px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mute)}
 </style>
+<style>
+#v-match{padding:0}#v-match iframe{display:block;width:100%;height:calc(100dvh - var(--hdrH,64px) - 74px - var(--safe-b));border:0;background:var(--bg)}
+.focus{background:var(--court);color:#fff;border-radius:18px;padding:16px;display:grid;gap:8px}
+.focus .k{font-size:13px;font-weight:600;opacity:.85}.focus h3{font-size:30px;color:#fff}.focus p{margin:0;font-size:15px}
+.focus .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.focus .btn{min-height:42px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}.focus .btn.primary{background:var(--ball);color:var(--ballInk);border-color:var(--ball)}
+.bk{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="view hidden" id="v-match" data-view="match">
+  <iframe id="matchFrame" title="Match tracker" allow="screen-wake-lock; fullscreen; autoplay"></iframe>
+  <div class="wrap hidden" id="matchCard" style="padding-top:18px;padding-bottom:28px"><div class="focus"><span class="k">Match tracker</span><h3>Matches live in the full app</h3><p>Film a match from high behind the back glass and the full app tracks all four players: time at the net, in no-man's-land and at the back, heatmaps, points, your stance, and errors by shot. It runs on your phone and needs the camera and on-device tracking, which only work outside Claude.</p><div class="acts"><a class="btn primary" href="https://mousawi45.github.io/padel-coach/#match" target="_blank" rel="noopener">Open the full app</a></div></div></div>
+</section>
 <section class="view wrap hidden" id="v-progress" data-view="progress">
-  <div class="pg"><div class="ps" id="pStrokes"></div><h3 class="sec-h">Sessions</h3><ul class="hist" id="pHist"></ul><p class="note" id="pStore"></p></div>
+  <div class="pg"><div id="focus"></div><h3 class="sec-h" id="pMatchesH">Matches</h3><div class="ps" id="pMatches"></div><h3 class="sec-h">Technique</h3><div class="ps" id="pStrokes"></div><h3 class="sec-h">Sessions</h3><ul class="hist" id="pHist"></ul><p class="note" id="pStore"></p><div class="bk hidden" id="backup"><button class="btn" id="bkOut">Back up everything</button><label class="btn"><input type="file" accept="application/json,.json" id="bkIn" class="hidden">Restore a backup</label><span class="note" id="bkMsg" style="margin:0"></span></div></div>
 </section>
 </main>
 
@@ -249,14 +260,15 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
 
 <!-- ================= TABS ================= -->
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px max(6px,env(safe-area-inset-left)) calc(4px + var(--safe-b))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(4px,env(safe-area-inset-left)) calc(4px + var(--safe-b))}
 .tabs a{display:grid;justify-items:center;gap:2px;padding:7px 0;text-decoration:none;color:var(--mute);font-size:12.5px;font-weight:600;border-radius:12px;min-height:56px}
 .tabs a svg{width:24px;height:24px}.tabs a[aria-current=page]{color:var(--accent)}.tabs a[aria-current=page] svg{stroke-width:2.4}
 @media(min-width:900px){.tabs{max-width:640px;margin:0 auto 10px;border:1px solid var(--line);border-radius:18px;bottom:0;left:0;right:0}}
 </style>
 <nav class="tabs" aria-label="Sections">
   <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="5" r="2"/><path d="M9 7v6l-3 7M9 13l3 7M9 9l5 2 3-5"/></svg>Learn</a>
-  <a href="#analyze" data-tab="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Analyze</a>
+  <a href="#coach" data-tab="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Coach</a>
+  <a href="#match" data-tab="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M5 12h14M9 7.5h6M9 16.5h6"/></svg>Match</a>
   <a href="#drills" data-tab="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Drills</a>
   <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
 </nav>
@@ -789,19 +801,21 @@ function grabPose(res,vw,vh){
   return {P,W,V};
 }
 function seekTo(v,t){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r();};v.addEventListener('seeked',f);setTimeout(f,1500);v.currentTime=t;});}
+// Two passes: a quick look at 15 frames a second to find the swings, then every 1/60 s around each swing for precise timing.
+function trackFrom(f){ if(!f||!f.P) return; let y0=1e9,y1=-1e9; for(let i=0;i<33;i++){ y0=Math.min(y0,f.P[i*2+1]); y1=Math.max(y1,f.P[i*2+1]); } Engine.track={x:(f.P[46]+f.P[48])/2,y:(f.P[47]+f.P[49])/2,h:Math.max(1,y1-y0)}; Engine.lost=0; }
 async function sampleVideo(v,t0,t1,kind,onProg,isCancelled){
   const lm=await getLandmarker(kind); resetTrack();
-  const dur=Math.max(.1,t1-t0), step=Math.max(1/30,dur/420), n=Math.floor(dur/step)+1, frames=[];
-  for(let i=0;i<n;i++){
-    if(isCancelled&&isCancelled()) throw new Error('cancelled');
-    const t=t0+i*step; await seekTo(v,t);
-    Engine.ts+=Math.max(1,Math.round(step*1000));
-    let res=null; try{res=lm.detectForVideo(v,Engine.ts);}catch(e){console.warn(e);}
-    frames.push({t,...(grabPose(res,v.videoWidth,v.videoHeight)||{})});
-    onProg&&onProg((i+1)/n);
-    if(i%3===0) await new Promise(r=>setTimeout(r,0));
+  const dur=Math.max(.1,t1-t0), step=Math.max(1/15,dur/360), n=Math.floor(dur/step)+1, frames=[];
+  const grab=async t=>{ if(isCancelled&&isCancelled()) throw new Error('cancelled'); await seekTo(v,t); Engine.ts+=34; let res=null; try{res=lm.detectForVideo(v,Engine.ts);}catch(e){console.warn(e);} return {t,...(grabPose(res,v.videoWidth,v.videoHeight)||{})}; };
+  for(let i=0;i<n;i++){ frames.push(await grab(t0+i*step)); onProg&&onProg(.55*(i+1)/n); if(i%3===0) await new Promise(r=>setTimeout(r,0)); }
+  const fr=cleanFrames(frames.map(f=>({...f}))), sR=wristSpeeds(fr,16), sL=wristSpeeds(fr,15), sp=sR.map((x,i)=>Math.max(x,sL[i]));
+  const win=[]; for(const i of findPeaks(fr,sp,1,.6)){ const a=Math.max(t0,fr[i].t-.7), b=Math.min(t1,fr[i].t+.45); if(win.length&&a<=win[win.length-1][1]) win[win.length-1][1]=b; else win.push([a,b]); }
+  const total=win.reduce((q,w)=>q+(w[1]-w[0]),0)||1; let done=0;
+  for(const [a,b] of win){
+    trackFrom(frames[idxAt(frames,a)]);
+    for(let t=a;t<=b;t+=1/60){ if(!frames.some(f=>Math.abs(f.t-t)<1/120)) frames.push(await grab(t)); done+=1/60; onProg&&onProg(.55+.45*Math.min(1,done/total)); }
   }
-  return frames;
+  return frames.sort((p,q)=>p.t-q.t);
 }
 // ---- math helpers
 const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], len3=a=>Math.hypot(a[0],a[1],a[2]);
@@ -1107,6 +1121,7 @@ function renderLearn(){
   $('#sMist').innerHTML=S.mistakes.map(m=>`<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span></li>`).join('');
   $('#timeline').innerHTML=S.phases.map((p,i)=>`<button data-i="${i}" style="--w:${Math.round(1000*((S.phases[i+1]?S.phases[i+1][0]:1)-p[0]))}">${esc(p[1])}</button>`).join('')+'<i class="head" id="tlHead"></i>';
   L.ph=-1;
+  $('#goLive').classList.toggle('hidden',!(cameraAllowed()&&!window.claude)||S.id==='ready');
 }
 function jumpPhase(i){ const S=strokeById(L.id); stopWalk(); i=(i+S.phases.length)%S.phases.length; L.t=S.phases[i][0]+.002; L.playing=false; playIcon(); }
 function playIcon(){ $('#playIco').setAttribute('d',L.playing?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M8 5v14l11-7z'); $('#playBtn').setAttribute('aria-label',L.playing?'Pause':'Play'); }
@@ -1369,7 +1384,7 @@ async function stopLive(){
   if(rec&&rec.state!=='inactive'){ await new Promise(r=>{rec.onstop=r; try{rec.stop();}catch(e){r();} setTimeout(r,3000);}); }
   if(LV.chunks.length) blob=new Blob(LV.chunks,{type:LV.mime||'video/webm'});
   if(LV.stream) LV.stream.getTracks().forEach(t=>t.stop()); LV.stream=null; $('#live').classList.add('hidden');
-  if(wasOn&&blob&&LV.all.length>30&&LV.reps.length){ location.hash='#analyze'; await loadRecorded(blob,LV.all); }
+  if(wasOn&&blob&&LV.all.length>30&&LV.reps.length){ location.hash='#coach'; await loadRecorded(blob,LV.all); }
   else if(LV.reps.length) Voice.speak(`${LV.reps.length} swings.`);
 }
 async function loadRecorded(blob,frames){
@@ -1477,7 +1492,7 @@ function endRun(){ if(!Run.on) return; Run.on=false; clearInterval(Run.timer); V
 const Store={col:null,ready:null,
   init(){ this.ready=(async()=>{ const db=await use('db'), user=await use('user'); if(db&&user){ try{ const id=await user.id(); if(id) this.col=db.collection('data/users/'+id); }catch(e){} } })(); return this.ready; },
   async list(){ await Promise.race([this.ready,sleep(10000)]); if(this.col){ try{ const snap=await Promise.race([this.col.orderBy('ts','desc').limit(100).get(),sleep(10000).then(()=>null)]); if(snap&&!(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)) return {items:snap.docs.map(d=>d.data()),where:'cloud'}; }catch(e){ console.warn(e); } } return {items:LS.get('sessions',[]),where:'local'}; },
-  async save(s){ const loc=LS.get('sessions',[]).filter(x=>x.id!==s.id); loc.unshift(s); LS.set('sessions',loc.slice(0,100)); await Promise.race([this.ready,sleep(4000)]); if(this.col){ try{ await this.col.doc(s.id).set(s); }catch(e){ console.warn(e); } } },
+  async save(s){ const loc=LS.get('sessions',[]).filter(x=>x.id!==s.id); loc.unshift(s); LS.set('sessions',loc.slice(0,500)); await Promise.race([this.ready,sleep(4000)]); if(this.col){ try{ await this.col.doc(s.id).set(s); }catch(e){ console.warn(e); } } },
   async del(id){ LS.set('sessions',LS.get('sessions',[]).filter(x=>x.id!==id)); if(this.col){ try{ await this.col.doc(id).delete(); }catch(e){} } }
 };
 function saveSession(){
@@ -1494,7 +1509,8 @@ function saveSession(){
 function saveAiToLast(text){ if(AN.lastSession){ AN.lastSession.ai=String(text).slice(0,400); Store.save(AN.lastSession); } }
 async function renderProgress(){
   $('#pStrokes').innerHTML='<p class="note">Loading…</p>';
-  const {items,where}=await Store.list();
+  const {items,where}=await Store.list(), ms=await listMatches();
+  renderFocus(items,ms); renderMatches(ms); $('#backup').classList.toggle('hidden',!!window.claude);
   $('#pStore').textContent=where==='cloud'?'Saved to your account, private to you.':'Saved in this browser on this device.';
   if(!items.length){ $('#pStrokes').innerHTML='<div class="empty">No sessions yet. Analyze a clip and its score lands here, so you can see each stroke improve.</div>'; $('#pHist').innerHTML=''; return; }
   const by={}; for(const s of items) (by[s.stroke]=by[s.stroke]||[]).push(s);
@@ -1519,18 +1535,100 @@ function openSettings(){
   $('#sheet').onclick=e=>{ if(e.target.id==='sheet') $('#sheetHost').innerHTML=''; };
 }
 
+// ================= MATCHES, FOCUS LOOP, BACKUP =================
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('padelcoach',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+  const tx=(m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),keys:()=>tx('readonly',s=>s.getAllKeys())};})();
+async function listMatches(){ if(window.claude) return []; try{ const ks=(await IDB.keys()).filter(k=>String(k).startsWith('trk:m:')), out=[]; for(const k of ks){ const v=await IDB.get(k); if(v&&v.sum) out.push(v); } return out.sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created)); }catch(e){ return []; } }
+const pct=v=>isFinite(v)?Math.round(v*100)+'%':'–';
+const sumv=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+function computeFocus(items,ms){
+  let f=null; const recent=ms.slice(0,3), err={}; let tot=0;
+  for(const m of recent){ const e=m.sum.errShot||{}; for(const k in e){ err[k]=(err[k]||0)+e[k]; tot+=e[k]; } }
+  if(tot>=4){ const [k,n]=Object.entries(err).sort((a,b)=>b[1]-a[1])[0];
+    if(n/tot>=.3&&STROKES.some(s=>s.id===k)){ f={stroke:k,why:`${n} of your last ${tot} errors with a tagged shot (${Math.round(100*n/tot)}%).`};
+      if(ms.length>=2){ const last=ms[0].sum.errShot||{}, lt=sumv(last); let pn=0,pt=0; for(const m of ms.slice(1,4)){ const e=m.sum.errShot||{}; pn+=e[k]||0; pt+=sumv(e); }
+        if(lt>=3&&pt>=3) f.retest=`Retest: latest match ${pct((last[k]||0)/lt)} of tagged errors, before that ${pct(pn/pt)}.`; } } }
+  if(!f&&ms[0]&&isFinite(ms[0].sum.low)&&ms[0].sum.low<.4) f={stroke:'ready',why:`In your last match your knees were clearly bent only ${pct(ms[0].sum.low)} of the rally time.`};
+  const latest={}; for(const s of items) if(!latest[s.stroke]) latest[s.stroke]=s;
+  if(f&&latest[f.stroke]) f.tech=`Latest technique score ${latest[f.stroke].score}${latest[f.stroke].fix?', main fix: '+latest[f.stroke].fix.toLowerCase():''}.`;
+  if(!f){ const arr=Object.values(latest).filter(s=>s.score!=null&&STROKES.some(x=>x.id===s.stroke)).sort((a,b)=>a.score-b.score);
+    if(arr.length&&arr[0].score<80) f={stroke:arr[0].stroke,why:`Your lowest technique score is ${arr[0].score}${arr[0].fix?', main fix: '+arr[0].fix.toLowerCase():''}.`}; }
+  return f;
+}
+function renderFocus(items,ms){
+  const f=computeFocus(items,ms), el=$('#focus');
+  if(!f){ el.innerHTML=`<div class="focus"><span class="k">Your focus</span><h3>Nothing flagged yet</h3><p>${window.claude?'Analyze a clip in the Coach tab':'Tag the shot on each point of a match, or analyze a clip in the Coach tab'}, and the stroke costing you the most shows up here with a lesson, a drill and a retest.</p></div>`; return; }
+  const S=strokeById(f.stroke);
+  el.innerHTML=`<div class="focus"><span class="k">Your focus</span><h3>${esc(S.name)}</h3><p>${esc(f.why)}</p>${f.tech?`<p>${esc(f.tech)}</p>`:''}${f.retest?`<p>${esc(f.retest)}</p>`:''}<div class="acts"><button class="btn primary" data-focus="1">Practice it</button></div></div>`;
+  el.querySelector('[data-focus]').onclick=()=>openPractice(f.stroke,f.why);
+}
+function renderMatches(ms){
+  const show=!window.claude; $('#pMatchesH').classList.toggle('hidden',!show); $('#pMatches').classList.toggle('hidden',!show);
+  if(!show) return;
+  if(!ms.length){ $('#pMatches').innerHTML='<div class="empty">No matches yet. Film one from high behind the back glass and analyze it in the Match tab.</div>'; return; }
+  const ser=[...ms].reverse().slice(-12), last=ms[0].sum;
+  const card=(t,v,vals,note)=>`<div class="pc"><h3>${t}</h3><div class="nums"><span><b>${v}</b>latest</span><span><b>${ms.length}</b>${ms.length===1?'match':'matches'}</span></div><div class="bars">${vals.map(x=>`<i style="height:${Math.max(4,Math.min(100,x||0))}%"></i>`).join('')}</div>${note?`<span class="note" style="margin:0">${note}</span>`:''}</div>`;
+  const wonP=m=>{const s=m.sum,n=s.won+s.lost;return n>=10?s.won/n:NaN}, err10=m=>{const s=m.sum,n=s.won+s.lost;return n>=10?10*s.myE/n:NaN};
+  $('#pMatches').innerHTML=card('You at the net',pct(last.net),ser.map(m=>m.sum.net*100),'Higher is usually better.')+card('You in no-man\'s-land',pct(last.mid),ser.map(m=>m.sum.mid*100),'Aim for under 15–20%.')
+    +card('Points won',pct(wonP(ms[0])),ser.map(m=>wonP(m)*100),'Needs 10+ tagged points per match.')+card('Your errors per 10 points',isFinite(err10(ms[0]))?err10(ms[0]).toFixed(1):'–',ser.map(m=>err10(m)*10),'Lower is better.')
+    +(isFinite(last.low)?card('Knees bent in rallies',pct(last.low),ser.map(m=>isFinite(m.sum.low)?m.sum.low*100:0),'From the match camera, near side only.'):'');
+}
+function openPractice(stroke,why){
+  const S=strokeById(stroke), live=cameraAllowed()&&!window.claude&&S.id!=='ready';
+  $('#sheetHost').innerHTML=`<div class="sheet" id="sheet"><div><h3>Practice: ${esc(S.name)}</h3>${why?`<p class="note" style="margin:0">${esc(why)}</p>`:''}
+   <button class="btn primary" data-go="learn">Learn it: watch the model, phase by phase</button>
+   <button class="btn" data-go="drill">Drill it with voice calls</button>
+   ${live?'<button class="btn blue" data-go="live">Live coach this stroke</button>':(S.id!=='ready'?'<button class="btn" data-go="rec">Record a clip of it</button>':'')}
+   <button class="btn" data-go="close">Later</button></div></div>`;
+  $('#sheet').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b&&e.target.id!=='sheet') return; const g=b?b.dataset.go:'close'; $('#sheetHost').innerHTML='';
+    if(g==='learn'){ setLearn(S.id); location.hash='#learn'; }
+    else if(g==='drill'){ location.hash='#drills'; setTimeout(()=>openDrill(S.drills[0]),60); }
+    else if(g==='live'){ audioUnlock(); AN.id=S.id; LS.set('anaStroke',S.id); location.hash='#coach'; setTimeout(startLive,80); }
+    else if(g==='rec'){ AN.id=S.id; LS.set('anaStroke',S.id); location.hash='#coach'; } };
+}
+let matchLoaded=false;
+function openMatchTab(){
+  if(window.claude){ $('#matchFrame').classList.add('hidden'); $('#matchCard').classList.remove('hidden'); $('#v-match').classList.add('wrap'); return; }
+  if(!matchLoaded){ matchLoaded=true; $('#matchFrame').src='match.html'; }
+}
+function setHdr(){ const h=$('.top'); if(h) document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px'); }
+window.addEventListener('resize',setHdr);
+window.addEventListener('message',e=>{ if(e.origin!==location.origin) return; const m=e.data||{};
+  if(m.type==='practice') openPractice(m.stroke,m.why);
+  if(m.type==='matchSaved'&&route==='progress') renderProgress(); });
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+async function exportBackup(){
+  const kv={}; for(const k of await IDB.keys()) kv[k]=await IDB.get(k);
+  const data={app:'padel-coach',v:1,exported:new Date().toISOString(),sessions:LS.get('sessions',[]),settings:Settings,kv};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})); a.download='padel-coach-backup-'+localDate()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);
+  $('#bkMsg').textContent=`Backup saved: ${data.sessions.length} sessions, ${Object.keys(kv).filter(k=>k.startsWith('trk:m:')).length} matches.`;
+}
+async function importBackup(file){
+  try{ const d=JSON.parse(await file.text()); if(d.app!=='padel-coach') throw new Error('this is not a Padel Coach backup');
+    const cur=LS.get('sessions',[]), ids=new Set(cur.map(s=>s.id)), add=(d.sessions||[]).filter(s=>s&&s.id&&!ids.has(s.id));
+    LS.set('sessions',[...cur,...add].sort((a,b)=>b.ts-a.ts).slice(0,500));
+    let n=0; for(const k in (d.kv||{})){ if(/^trk:[mt]:/.test(k)){ await IDB.set(k,d.kv[k]); n++; } }
+    $('#bkMsg').textContent=`Restored ${add.length} sessions and ${Object.keys(d.kv||{}).filter(k=>k.startsWith('trk:m:')).length} matches.`;
+    try{ const fw=$('#matchFrame').contentWindow; if(matchLoaded&&fw) fw.location.reload(); }catch(e){}
+    renderProgress();
+  }catch(e){ $('#bkMsg').textContent='Could not restore: '+e.message; }
+}
+
 // ================= ROUTING + WIRING =================
-const VIEWS=['learn','analyze','drills','progress']; let route='learn';
+const VIEWS=['learn','coach','match','drills','progress']; let route='learn';
 function go(){
-  const h=location.hash.slice(1); route=VIEWS.includes(h)?h:'learn';
+  let h=location.hash.slice(1); if(h==='analyze') h='coach'; route=VIEWS.includes(h)?h:'learn';
   $$('.view').forEach(v=>v.classList.toggle('hidden',v.dataset.view!==route));
   $$('.tabs a').forEach(a=>{ if(a.dataset.tab===route) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(route!=='learn') stopWalk();
-  if(route==='analyze') anaTop();
+  if(route==='coach') anaTop();
+  if(route==='match') openMatchTab();
   if(route==='progress') renderProgress();
   window.scrollTo(0,0);
 }
-function loop(ts){ requestAnimationFrame(loop); if(document.hidden){L.last=ts;return;} if(route==='learn') learnFrame(ts); else L.last=ts; if(route==='analyze'&&AN.A) drawOverlay(false); }
+function loop(ts){ requestAnimationFrame(loop); if(document.hidden){L.last=ts;return;} if(route==='learn') learnFrame(ts); else L.last=ts; if(route==='coach'&&AN.A) drawOverlay(false); }
 function vIcon(){ const v=$('#vid'); $('#vIco').setAttribute('d',v.paused?'M8 5v14l11-7z':'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'); }
 
 $('#playBtn').onclick=()=>{ stopWalk(); L.playing=!L.playing; playIcon(); };
@@ -1540,7 +1638,8 @@ $('#nextPh').onclick=()=>jumpPhase(phaseIdx(strokeById(L.id),L.t)+1);
 $('#walkBtn').onclick=walk;
 $('#timeline').onclick=e=>{const b=e.target.closest('button'); if(b) jumpPhase(Number(b.dataset.i));};
 $('#sCues').onclick=e=>{ const sb=e.target.closest('[data-say]'); const li=e.target.closest('li'); if(!li) return; const S=strokeById(L.id), i=Number(li.dataset.i); jumpPhase(i); if(sb) Voice.speak(S.phases[i][1]+'. '+S.phases[i][2]); };
-$('#goRec').onclick=()=>{ AN.id=L.id; LS.set('anaStroke',L.id); location.hash='#analyze'; };
+$('#goRec').onclick=()=>{ AN.id=L.id; LS.set('anaStroke',L.id); location.hash='#coach'; };
+$('#goLive').onclick=()=>{ audioUnlock(); AN.id=L.id; LS.set('anaStroke',L.id); location.hash='#coach'; setTimeout(startLive,80); };
 $('#goDrill').onclick=()=>{ const S=strokeById(L.id); location.hash='#drills'; setTimeout(()=>openDrill(S.drills[0]),60); };
 $('#recIn').onchange=e=>{ loadVideo(e.target.files[0]); e.target.value=''; };
 $('#pickIn').onchange=e=>{ loadVideo(e.target.files[0]); e.target.value=''; };
@@ -1560,12 +1659,14 @@ $('#liveBtn').onclick=startLive; $('#lStop').onclick=stopLive; $('#lFlip').oncli
 $('#drillList').onclick=e=>{ const b=e.target.closest('[data-drill]'); if(b) openDrill(b.dataset.drill); };
 $('#pHist').onclick=async e=>{ const b=e.target.closest('[data-del]'); if(!b) return; b.disabled=true; await Store.del(b.dataset.del); renderProgress(); };
 $('#setBtn').onclick=openSettings;
+$('#bkOut').onclick=exportBackup; $('#bkIn').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importBackup(f); };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b&&!b.closest('#sCues')){ audioUnlock(); Voice.speak(b.dataset.say); } });
 document.addEventListener('pointerdown',audioUnlock,{once:true});
 window.addEventListener('hashchange',go);
 if(cameraAllowed()&&!window.claude){ $('#liveBtn').classList.remove('hidden'); $('#capNote').textContent='Live coach: prop the phone up side-on and play. It recognises each shot, calls out a fix after every swing, and records the session so you can review every swing afterwards. Or record or choose a clip for a full breakdown.'; }
 
-renderLearn(); renderDrills(); playIcon(); go(); requestAnimationFrame(loop);
+const showFull=()=>{ if(window.claude) $('#fullLink').classList.remove('hidden'); }; showFull(); setTimeout(showFull,1500); setTimeout(showFull,5000);
+setHdr(); renderLearn(); renderDrills(); playIcon(); go(); requestAnimationFrame(loop);
 use('tts').then(t=>{ Voice.tts=t; });
 use('sample').then(s=>{ AN.sampleOk=!!s; if(AN.A) renderResults(); });
 Store.init();

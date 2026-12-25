@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match · Padel Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clipboard: numbers first, plain words, honest limits
+   IDEA: the padel court from above: blue turf, white lines, a yellow ball
+   PICTURE: the court itself (zones, live dots, heatmaps) and the match video
+   COLOUR and TYPE: court blue, ball yellow, white; Barlow Condensed for figures, Barlow for text
+   LAYOUT: one column, tool first, 44px targets, stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07122a);--ink:light-dark(#0c1a2e,#eef3fb);--mut:light-dark(#53637a,#9fb0c9);--line:light-dark(#dfe5ee,#1d2c4a);--card:light-dark(#f3f6fb,#0d1c3b);--court:light-dark(#1b5bd1,#2563dc);--courtd:light-dark(#123f97,#123e95);--ball:#dcf03c;--bad:light-dark(#c9342b,#ff7468);--good:light-dark(#11804a,#4fd58f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,6vw,40px)}h3{font-size:22px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.pri{background:var(--court);border-color:var(--court);color:#fff}.btn.ball{background:var(--ball);border-color:var(--ball);color:#0c1a2e}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}.btn[disabled]{opacity:.45;cursor:default}
+.mut{color:var(--mut)}.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(window.top!==window.self)document.body.classList.add("embedded")</script>
+
+<style>
+.top{background:var(--court);color:#fff;padding:18px 0 20px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif;letter-spacing:.3px}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.top .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+body.embedded .top{background:none;color:inherit;padding:10px 0 0}body.embedded .top .brand{display:none}body.embedded .top .btn{color:var(--ink);border-color:var(--line)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><i></i>Match tracker</div>
+  <button class="btn" id="homeBtn" hidden>All matches</button>
+</div></header>
+
+<!-- ===================== HOME ===================== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;padding:28px 0 8px}
+.hero p{margin:10px 0 18px;max-width:46ch}
+.zonefig{background:var(--court);border-radius:16px;padding:14px;box-shadow:0 10px 30px -14px rgba(18,63,151,.6)}
+.zonefig svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:#fff}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sec{padding:26px 0;border-top:1px solid var(--line);margin-top:22px}
+.mlist{display:grid;gap:10px;margin-top:14px}
+.mcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mcard b{font:700 20px "Barlow Condensed",sans-serif}.mcard .k{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.mcard .k em{font-style:normal;color:var(--ink);font-weight:600}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:12px;background:var(--card)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol,details ul{padding-left:20px;margin:6px 0 14px}details li{margin:4px 0}
+.chart{position:relative;height:190px;margin-top:8px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font:600 14px Barlow,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr);gap:18px}}
+</style>
+<main id="vHome" class="wrap">
+  <section class="hero">
+    <div>
+      <h2>Film your match from behind the court. See where you stand.</h2>
+      <p class="mut">The analysis runs on this phone. Nothing is uploaded. You'll get court-position stats, heatmaps, a list of points to tag, and tips.</p>
+      <label class="btn pri" for="file" style="font-size:17px">＋ Analyze a match video</label>
+      <input type="file" id="file" accept="video/*" hidden>
+      <p class="small mut" id="dbNote" style="margin-top:12px">Loading your saved matches…</p>
+    </div>
+    <figure class="zonefig" style="margin:0" aria-label="Court zones used by the tracker">
+      <svg viewBox="-0.6 -0.6 21.2 11.2" id="zoneSvg"></svg>
+      <div class="legend"><span><b style="background:#4fd58f"></b>Net (under 4.5 m from net)</span><span><b style="background:#ffb84d"></b>Middle (4.5–7 m)</span><span><b style="background:#8fb6ff"></b>Back (over 7 m)</span></div>
+    </figure>
+  </section>
+
+  <section class="sec" id="matchesSec">
+    <h3>Your matches</h3>
+    <div class="mlist" id="mlist"></div>
+  </section>
+
+  <section class="sec" id="progSec" hidden>
+    <h3>Progress</h3>
+    <p class="small mut" style="margin:4px 0 0">One dot per match. Built from your own matches, not compared with anyone else.</p>
+    <div class="chips" id="progChips"></div>
+    <div class="chart" id="progChart"><svg></svg></div>
+    <p class="small mut" id="progNote"></p>
+  </section>
+
+  <section class="sec">
+    <h3>How to record</h3>
+    <details open><summary>Phone setup (2 minutes)</summary><ol>
+      <li>Mount the phone <b>high on the mesh above the back glass</b>, centered. Filming through glass picks up floodlight glare.</li>
+      <li>Landscape. <b>FHD (1080p) at 60 fps</b>. 4K adds nothing here, and it heats the phone.</li>
+      <li><b>Turn off video stabilization</b> (Super Steady). It shifts the image, so the court corners would drift.</li>
+      <li>Use the <b>1× lens</b> if both far corners and the service line on your side fit. Use 0.6× only if they don't.</li>
+      <li>Keep <b>"High efficiency video" off</b> so the browser can read the file. Bring a power bank.</li>
+      <li><b>Lock focus and exposure</b>: long-press the preview before you start, so the floodlights don't keep changing the brightness.</li>
+      <li><b>Stay on 30 or 60 fps.</b> Saudi power is 60 Hz, so floodlights flicker 120 times a second; 25 or 50 fps can make the picture band and pulse.</li>
+      <li>Wear a color your partner isn't wearing. The tracker tells players apart partly by clothing.</li>
+    </ol></details>
+    <details><summary>What it measures, and what it can't yet</summary><ul>
+      <li><b>Measures:</b> where all 4 players stand (the camera image is converted to a top-down court), time in each zone, distance covered, how you and your partner move as a pair, and when points start (from the serve setup).</li>
+      <li><b>You add:</b> who won each point and how (winner or error). It takes one tap per point while you watch it back.</li>
+      <li><b>Also:</b> your stance (knee bend and racket height) for you and your partner while you are on the near side, and the shot you tag on each point.</li>
+      <li><b>Not yet:</b> ball tracking. A phone can't follow the ball reliably. For stroke technique, film from the side and use the Coach tab.</li>
+      <li><b>Accuracy:</b> it checks 1–4 frames per second, so distance covered is an underestimate. It tracks position, not speed.</li>
+    </ul></details>
+  </section>
+  <p class="small mut" style="padding:10px 0 40px">Your matches are saved to your Claude account and only you can see them. The video never leaves your phone. Re-open the same file to review points later.</p>
+</main>
+
+<!-- ===================== SETUP ===================== -->
+<style>
+.steps{display:flex;gap:6px;margin:22px 0 12px;font:600 14px Barlow,sans-serif}
+.steps span{padding:6px 12px;border-radius:999px;background:var(--card);color:var(--mut)}.steps span.on{background:var(--court);color:#fff}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.scrub{display:flex;gap:12px;align-items:center;margin-top:12px}.scrub input{flex:1;accent-color:var(--court);height:44px}
+.scrub output{font:600 15px Barlow,sans-serif;white-space:nowrap}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.hint{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.hint b{color:var(--court)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.opt input{margin-top:5px;width:20px;height:20px;accent-color:var(--court);flex:none}
+.opt:has(input:checked){border-color:var(--court)}
+</style>
+<main id="vSetup" class="wrap" hidden>
+  <div class="steps"><span id="st1">1 · Mark the court</span><span id="st2">2 · Tap yourself</span><span id="st3">3 · Start</span></div>
+  <h2 id="setupTitle">Mark the court</h2>
+  <p class="mut small" id="fileInfo"></p>
+
+  <div id="calibBox">
+    <div class="hint" id="calHint">Find a frame where all four players are on court. Then drag the four dots onto the court: <b>1–2</b> are the far back corners where the glass meets the floor, and <b>3–4</b> are the points you choose below. When the yellow lines sit on the real court lines, you're done.</div>
+    <div class="row"><label class="small mut" for="nearSet">Points 3–4 are</label>
+      <select id="nearSet"><option value="service">the ends of the service line on your side</option><option value="net">where the net meets the side walls</option><option value="corners">the back corners on your side</option></select></div>
+  </div>
+
+  <div class="stage" id="stage" style="margin-top:12px"><canvas id="cal"></canvas></div>
+  <div class="scrub" id="scrubRow"><input type="range" id="scrub" min="0" max="1" step="0.04" value="0" aria-label="Choose a frame"><output id="scrubT">0:00</output></div>
+  <p class="small mut" id="setupMsg" role="status"></p>
+
+  <div class="row" id="calibActions"><button class="btn" id="cancelSetup">Cancel</button><button class="btn pri" id="toStep2">Court lines match. Next</button></div>
+  <div class="row" id="meActions" hidden><button class="btn" id="backStep1">Back</button><button class="btn" id="retryFind">Find players again</button><button class="btn pri" id="toStep3" disabled>That's me. Next</button></div>
+
+  <div id="optBox" hidden>
+    <div class="opts" role="radiogroup" aria-label="Detail">
+      <label class="opt"><input type="radio" name="hz" value="1"><span><b>Quick</b>, 1 check per second<br><span class="small mut">Fastest. Good enough for zones and heatmaps.</span></span></label>
+      <label class="opt"><input type="radio" name="hz" value="2" checked><span><b>Standard</b>, 2 per second<br><span class="small mut">Recommended. Finds serves more reliably.</span></span></label>
+      <label class="opt"><input type="radio" name="hz" value="4"><span><b>Fine</b>, 4 per second<br><span class="small mut">Slowest. Better distance figures.</span></span></label>
+      <label class="opt"><input type="checkbox" id="stance" checked><span><b>Check your stance</b><br><span class="small mut">Reads knee bend and racket height for you and your partner while you are on the near side. Adds about half the time.</span></span></label>
+      <label class="opt"><input type="checkbox" id="boost" checked><span><b>Look closer at the far court</b><br><span class="small mut">Runs a second, zoomed check on the far players, who are small in the image. Roughly doubles the time.</span></span></label>
+    </div>
+    <div class="row"><label class="small mut" for="mDate">Match date</label><input type="date" id="mDate" style="font:16px Barlow;min-height:44px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)"></div>
+    <p class="small mut" id="etaGuess"></p>
+    <div class="row"><button class="btn" id="backStep2">Back</button><button class="btn pri" id="startRun">Start analysis</button></div>
+  </div>
+</main>
+
+<!-- ===================== RUN ===================== -->
+<style>
+.runfig{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr);gap:14px;margin-top:14px;align-items:start}
+.vbox{position:relative;border-radius:14px;overflow:hidden;background:#000}.vbox video{display:block;width:100%;height:auto}.vbox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mini{background:var(--court);border-radius:14px;padding:10px}.mini svg{display:block;width:100%;height:auto}
+.bar{height:14px;border-radius:999px;background:var(--card);overflow:hidden;margin-top:16px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--court),#3f86ff);transition:width .4s}
+.big{font:700 clamp(40px,10vw,64px) "Barlow Condensed",sans-serif;line-height:1}
+.runstats{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.runstats b{font:700 22px "Barlow Condensed",sans-serif;display:block}
+@media(max-width:600px){.runfig{grid-template-columns:minmax(0,1fr) minmax(0,.55fr)}}
+</style>
+<main id="vRun" class="wrap" hidden>
+  <h2 style="margin-top:22px">Analyzing</h2>
+  <p class="mut small">Keep this page open and the screen on. Leaving the page pauses the analysis, and it picks up again when you come back.</p>
+  <div class="row" style="align-items:baseline;gap:16px"><span class="big" id="pct">0%</span><span class="mut" id="eta">Loading the video…</span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="runstats"><span><b id="rsT">0:00</b>video checked</span><span><b id="rsP">0</b>players seen</span><span><b id="rsX">–</b>speed vs real time</span></div>
+  <div class="runfig"><div class="vbox"><video id="rv" muted playsinline preload="auto"></video><canvas id="ovl" width="640" height="360"></canvas></div><div class="mini"><svg viewBox="-0.6 -0.6 11.2 21.2" id="miniSvg"></svg></div></div>
+  <div class="row"><button class="btn" id="pauseRun">Pause</button><button class="btn" id="stopRun">Stop and use what's done</button><button class="btn" id="cancelRun">Cancel</button></div>
+</main>
+
+<!-- ===================== MATCH ===================== -->
+<style>
+.mhead{padding:22px 0 6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:14px;overflow-x:auto}
+.tab{font:600 16px Barlow,sans-serif;min-height:46px;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);cursor:pointer;flex:none}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--court)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi .fig-n{font-size:clamp(30px,7vw,42px)}.kpi span{display:block;font-size:14px;color:var(--mut)}
+.prow{display:grid;grid-template-columns:8em minmax(0,1fr) 11em;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.zbar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--card)}
+.zbar i{display:block;height:100%}
+.prow .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:0}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.player{position:relative;background:#000;border-radius:14px;overflow:hidden}
+.player video{display:block;width:100%;max-height:52vh;background:#000}
+.tagbar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;border-top:1px solid var(--line);margin-top:10px;z-index:2}
+.shots{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}.shots::-webkit-scrollbar{display:none}.shots .chip{flex:none;min-height:38px;font-size:13.5px;padding:4px 12px}
+.lk{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:6px 0;font-size:15px}.lk i{display:block;height:16px;border-radius:5px;background:var(--bad)}.lk .n{text-align:right;font-variant-numeric:tabular-nums}
+.tagg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.tagg .btn{font-size:15px;padding:8px 6px;min-height:46px}
+.won{border-color:color-mix(in srgb,var(--good) 55%,transparent)}.lost{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.plist{display:grid;gap:6px;margin-top:12px}
+.pt{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:48px}
+.pt[aria-current=true]{border-color:var(--court);background:var(--card)}
+.pt .res{font-size:14px;font-weight:600;white-space:nowrap}
+.heat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.heat .court{background:var(--court);border-radius:14px;padding:10px}.heat svg{display:block;width:100%;height:auto}
+.tip{border-left:4px solid var(--court);background:var(--card);border-radius:0 14px 14px 0;padding:14px 16px;margin-top:12px}
+.tip h4{margin:0 0 6px;font:700 20px "Barlow Condensed",sans-serif}.tip p{margin:4px 0}
+.tip .m{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.prow{grid-template-columns:7.2em minmax(0,1fr);}.prow .n{grid-column:2;text-align:left}.heat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="vMatch" class="wrap" hidden>
+  <div class="mhead"><h2 id="mTitle">Match</h2><p class="mut small" id="mSub" style="margin:6px 0 0"></p></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="ov" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-t="pts" aria-selected="false">Points</button>
+    <button class="tab" role="tab" data-t="hm" aria-selected="false">Heatmap</button>
+    <button class="tab" role="tab" data-t="tips" aria-selected="false">Tips</button>
+  </div>
+
+  <section id="tOv">
+    <div class="kpis" id="kpis"></div>
+    <h3 style="margin-top:24px">Where each player stood</h3>
+    <p class="small mut" style="margin:4px 0 6px">Share of rally time in each zone. Each player's distance covered is on the right.</p>
+    <div id="prows"></div>
+    <h3 style="margin-top:24px">You and your partner</h3>
+    <div class="kpis" id="pairKpis"></div>
+    <div id="stanceBox"></div>
+    <p class="note" id="ovNote"></p>
+  </section>
+
+  <section id="tPts" hidden>
+    <p class="small mut" style="margin:14px 0 8px" id="ptsIntro">Tap a point to watch it. When it ends, tap how it ended. That also marks the end of the point.</p>
+    <div id="needVideo" class="hint" hidden>To watch the points, open the same video again: <label class="btn" for="file2" style="margin-left:6px">Choose video</label><input type="file" id="file2" accept="video/*" hidden></div>
+    <div class="player" id="playerBox" hidden><video id="pvid" playsinline controls preload="metadata"></video></div>
+    <div class="tagbar" id="tagbar" hidden>
+      <div class="small mut" id="curPt">No point selected</div>
+      <div class="small mut" style="margin-top:6px">Last shot (tap it before the result):</div>
+      <div class="shots" id="shotRow" role="group" aria-label="Last shot"></div>
+      <div class="tagg">
+        <button class="btn won" data-r="myW">✓ My winner</button><button class="btn won" data-r="ptW">✓ Partner winner</button><button class="btn won" data-r="opE">✓ Their error</button>
+        <button class="btn lost" data-r="myE">✗ My error</button><button class="btn lost" data-r="ptE">✗ Partner error</button><button class="btn lost" data-r="opW">✗ Their winner</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" data-r="skip">Not a point</button><button class="btn" id="addPt">＋ Point starts here</button><button class="btn" id="spd">Speed 1×</button></div>
+    </div>
+    <div class="row" id="ptStats" style="font-size:15px"></div>
+    <div class="plist" id="plist"></div>
+  </section>
+
+  <section id="tHm" hidden>
+    <div class="chips" id="hmChips"></div>
+    <div class="heat"><div class="court"><svg viewBox="-0.6 -0.6 11.2 11.2" id="hmSvg"></svg></div>
+      <div><p style="margin:0">Positions are shown on one half, with the net at the top. When a team is at the far end, its positions are flipped onto this half, so the left side is always the player's own left.</p><p class="small mut" id="hmNote"></p></div></div>
+  </section>
+
+  <section id="tTips" hidden>
+    <p class="small mut" style="margin:14px 0 0">The numbers are measured from your video. The targets are common coaching rules of thumb, not research norms. Your trend across matches matters more than any single target.</p>
+    <div id="tipList"></div>
+  </section>
+
+  <div class="sec row" style="justify-content:space-between">
+    <button class="btn" id="copyData">Copy match data</button>
+    <button class="btn" id="delMatch" style="color:var(--bad)">Delete match</button>
+  </div>
+  <p class="small mut" id="matchMsg" role="status" style="padding-bottom:40px"></p>
+</main>
+
+<div id="dlg" hidden style="position:fixed;inset:0;background:rgba(5,12,30,.6);display:grid;place-items:center;z-index:9;padding:16px">
+  <div style="background:var(--bg);border-radius:16px;padding:20px;max-width:420px;width:100%"><p id="dlgText" style="margin:0 0 16px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">Cancel</button><button class="btn pri" id="dlgYes">OK</button></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script>
+{
+/* ---------- basics ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const pc=v=>isFinite(v)?Math.round(v*100)+'%':'–';
+const once=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ask=txt=>new Promise(res=>{$('#dlgText').textContent=txt;$('#dlg').hidden=false;const done=v=>{$('#dlg').hidden=true;$('#dlgYes').onclick=$('#dlgNo').onclick=null;res(v)};$('#dlgYes').onclick=()=>done(true);$('#dlgNo').onclick=()=>done(false)});
+
+/* ---------- court ---------- */
+const CW=10,CL=20,NET=10,SERV=6.95,ZN=4.5,ZM=7;
+const zoneOf=y=>{const d=Math.abs(y-NET);return d<ZN?0:d<ZM?1:2};
+const ZCOL=['#4fd58f','#ffb84d','#8fb6ff'], ZNAME=['Net','Middle','Back'];
+const NAMES=['You','Partner','Opponent 1','Opponent 2'], PCOL=['#dcf03c','#ff8ad8','#ff6b5e','#5ee0ff'];
+const NEAR={service:[[0,NET+SERV],[CW,NET+SERV]],net:[[0,NET],[CW,NET]],corners:[[0,CL],[CW,CL]]};
+const calibCourt=set=>[[0,0],[CW,0],NEAR[set][1],NEAR[set][0]];
+function courtLinesSvg(half){ // full court y 0..20, or near half (rows 10..20 drawn at 0..10)
+  const L=[],y0=half?NET:0,f=y=>y-y0;
+  const ln=(a,b,c,d,w,dash)=>L.push(`<line x1="${a}" y1="${f(b)}" x2="${c}" y2="${f(d)}" stroke="#fff" stroke-width="${w}" ${dash?'stroke-dasharray="0.25 0.2"':''} opacity=".9"/>`);
+  L.push(`<rect x="0" y="0" width="${CW}" height="${half?10:CL}" fill="none" stroke="#fff" stroke-width="0.1"/>`);
+  if(!half){ln(0,NET-SERV,CW,NET-SERV,0.06);ln(CW/2,NET-SERV,CW/2,NET,0.06)}
+  ln(0,NET+SERV,CW,NET+SERV,0.06);ln(CW/2,NET,CW/2,NET+SERV,0.06);ln(-0.4,NET,CW+0.4,NET,0.12,1);
+  return L.join('');
+}
+// home zone figure
+$('#zoneSvg').innerHTML='<g transform="matrix(0,-1,1,0,0,10)">'+(()=>{let s='';for(const side of [-1,1])for(let z=0;z<3;z++){const a=[0,ZN,ZM][z],b=[ZN,ZM,10][z];const y1=side<0?NET-b:NET+a;s+=`<rect x="0" y="${y1}" width="${CW}" height="${b-a}" fill="${ZCOL[z]}" opacity=".8"/>`}return s+courtLinesSvg(false)})()+'</g>';
+
+/* ---------- geometry ---------- */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-10)return null;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
+  return M.map((r,i)=>r[n]/r[i])}
+function homog(src,dst){const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+  const h=solve(A,B);return h?[...h,1]:null}
+const hap=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return[(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w,w]};
+function makeGeo(imgPts,set,W,Hh){
+  const cp=calibCourt(set),H=homog(imgPts,cp),Hi=homog(cp,imgPts);if(!H||!Hi)return null;
+  const front=Math.sign(hap(Hi,0,0)[2]);
+  const proj=(x,y)=>{const p=hap(Hi,x,y);return p[2]*front>0?p:null};
+  // sanity: the four image points must be a convex quad in order
+  const toC=(u,v)=>hap(H,u,v);
+  const pts=[];for(let x=-0.6;x<=10.6;x+=0.56)for(let y=-0.6;y<=20.6;y+=1.0){const p=proj(x,y);if(p&&p[0]>-W&&p[0]<2*W&&p[1]>-Hh&&p[1]<2*Hh)pts.push([p[0],p[1],y])}
+  const bb=(arr)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of arr){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return{x0,y0,x1,y1}};
+  const fl=proj(0,0),fr=proj(CW,0);const Lw=fl&&fr?Math.hypot(fr[0]-fl[0],fr[1]-fl[1]):W*0.4;
+  const reg=(arr)=>{const b=bb(arr);let x0=clamp(b.x0-0.04*W,0,W),x1=clamp(b.x1+0.04*W,0,W),y0=clamp(b.y0-0.3*Lw,0,Hh),y1=clamp(b.y1+0.02*Hh,0,Hh);return{x:x0,y:y0,w:Math.max(32,x1-x0),h:Math.max(32,y1-y0)}};
+  const A=reg(pts),far=pts.filter(p=>p[2]<=NET+0.8),B=far.length>4?reg(far):null;
+  const useB=B&&B.w*B.h<0.6*A.w*A.h;
+  // pixels per metre at a court point (for size sanity)
+  const ppm=(x,y)=>{const a=proj(x-0.5,y),b=proj(x+0.5,y);return a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):null};
+  return{H,Hi,proj,toC,A,B:useB?B:null,ppm,set,pts:imgPts.map(p=>p.slice()),W,Hh};
+}
+
+/* ---------- model ---------- */
+const S=640;let model=null,modelP=null;
+function loadModel(onp){
+  if(modelP)return modelP;
+  modelP=(async()=>{
+    if(!window.tf)throw new Error('The detection library did not load. Check your connection and reload.');
+    try{await tf.setBackend('webgl')}catch(e){}
+    await tf.ready();
+    const mj=await (await fetch('model/detector.json')).json();
+    const rs=await fetch('model/weights.txt');if(!rs.ok)throw new Error('weights '+rs.status);
+    const rd=rs.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp&&onp(Math.min(0.99,got/mj.b64len))}
+    const all=new Uint8Array(got);let off=0;for(const q of parts){all.set(q,off);off+=q.length}
+    const bin=atob(new TextDecoder().decode(all)),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:mj.modelTopology,weightSpecs:mj.weightSpecs,weightData:buf.buffer,format:mj.format,generatedBy:mj.generatedBy,convertedBy:mj.convertedBy,signature:mj.signature}));
+    const z=tf.zeros([1,S,S,3]),zo=model.execute(z);await zo.data();zo.dispose();z.dispose();
+    return model})();
+  modelP.catch(()=>{modelP=null});
+  return modelP;
+}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const crops=[mk(S,S),mk(S,S)];
+function grab(src,r,cv){const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#727272';ctx.fillRect(0,0,S,S);
+  const s=S/Math.max(r.w,r.h);ctx.drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w*s,r.h*s);return{img:ctx.getImageData(0,0,S,S),s,r}}
+function iou(a,b){const w=Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1),h=Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);if(w<=0||h<=0)return 0;const i=w*h;return i/((a.x2-a.x1)*(a.y2-a.y1)+(b.x2-b.x1)*(b.y2-b.y1)-i)}
+function nms(a,th){a.sort((p,q)=>q.sc-p.sc);const k=[];for(const d of a)if(k.every(e=>iou(e,d)<th))k.push(d);return k}
+function inMin(a,b){const w=Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1),h=Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);if(w<=0||h<=0)return 0;return w*h/Math.min((a.x2-a.x1)*(a.y2-a.y1),(b.x2-b.x1)*(b.y2-b.y1))}
+function dedupe(a){a.sort((p,q)=>q.sc-p.sc);const k=[];for(const d of a)if(k.every(e=>iou(e,d)<0.5&&inMin(e,d)<0.8))k.push(d);return k}
+async function detectG(g){
+  const t=tf.tidy(()=>model.execute(tf.browser.fromPixels(g.img).toFloat().div(255).expandDims(0)).squeeze([0]).slice([0,0],[5,-1]));
+  const d=await t.data();t.dispose();const N=d.length/5,out=[];
+  for(let i=0;i<N;i++){const sc=d[4*N+i];if(sc<0.25)continue;const cx=d[i],cy=d[N+i],w=d[2*N+i],h=d[3*N+i];
+    out.push({sc,c:[cx,cy,w,h],g,x1:(cx-w/2)/g.s+g.r.x,y1:(cy-h/2)/g.s+g.r.y,x2:(cx+w/2)/g.s+g.r.x,y2:(cy+h/2)/g.s+g.r.y})}
+  return nms(out,0.45).slice(0,14)}
+// color signature: shirt + shorts hue/grey histograms
+function hbin(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,s=mx?(mx-mn)/mx:0;
+  if(v<0.2)return 12;if(s<0.24)return v<0.5?13:v<0.78?14:15;const d=mx-mn;let h;
+  if(mx===r)h=((g-b)/d+6)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;return Math.floor(h*2)%12}
+function signature(det){const{img,s}=det.g,D=img.data,[cx,cy,w,h]=det.c,sig=new Float32Array(32);
+  for(const[a,b,o]of[[0.16,0.5,0],[0.52,0.74,16]]){const x0=clamp(Math.round(cx-w*0.2),0,S-1),x1=clamp(Math.round(cx+w*0.2),0,S-1),y0=clamp(Math.round(cy-h/2+h*a),0,S-1),y1=clamp(Math.round(cy-h/2+h*b),0,S-1);
+    const st=Math.max(1,Math.round((x1-x0)/10));let n=0;for(let y=y0;y<=y1;y+=st)for(let x=x0;x<=x1;x+=st){const i=(y*S+x)*4;sig[o+hbin(D[i],D[i+1],D[i+2])]++;n++}
+    for(let k=0;k<16;k++)sig[o+k]=n?sig[o+k]/n:1/16}
+  return sig}
+function hdist(a,b){let s1=0,s2=0;for(let i=0;i<16;i++){s1+=Math.sqrt(a[i]*b[i]);s2+=Math.sqrt(a[16+i]*b[16+i])}return 0.65*Math.sqrt(Math.max(0,1-s1))+0.35*Math.sqrt(Math.max(0,1-s2))}
+function capture(src,geo,boost){const gs=[grab(src,geo.A,crops[0])];if(boost&&geo.B)gs.push(grab(src,geo.B,crops[1]));return gs}
+async function detectFrame(gs,geo){
+  let all=[];for(const g of gs){const r=g.r,edgeB=r.y+r.h<geo.Hh-2,edgeL=r.x>2,edgeR=r.x+r.w<geo.W-2;all=all.concat((await detectG(g)).filter(d=>!(edgeB&&d.y2>r.y+r.h-4)&&!(edgeL&&d.x1<r.x+3)&&!(edgeR&&d.x2>r.x+r.w-3)))}
+  all=dedupe(all);const out=[];
+  for(const d of all){const fx=(d.x1+d.x2)/2,fy=Math.min(d.y2,geo.Hh-1),cut=d.y2>geo.Hh-4;
+    const[x,y]=geo.toC(fx,fy);if(!(x>-0.8&&x<CW+0.8&&y>-0.8&&y<CL+0.8))continue;
+    const pm=geo.ppm(clamp(x,0,CW),clamp(y,0,CL));if(pm){const r=(d.y2-d.y1)/(1.75*pm);if(r>3.4||(!cut&&r<0.3))continue}
+    d.x=x;d.y=y;d.cut=cut;d.sig=signature(d);out.push(d)}
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,8)}
+
+/* ---------- stance (pose on the near-side players) ---------- */
+const MPV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0';let poseP=null;
+function loadPose(){if(poseP)return poseP;poseP=(async()=>{const v=await import(MPV+'/vision_bundle.mjs');const fs={wasmLoaderPath:MPV+'/wasm/vision_wasm_internal.js',wasmBinaryPath:MPV+'/wasm/vision_wasm_internal.wasm'};
+  const mkP=d=>v.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',delegate:d},runningMode:'IMAGE',numPoses:1});
+  try{return await mkP('GPU')}catch(e){return await mkP('CPU')}})();poseP.catch(()=>{poseP=null});return poseP}
+const pcv=mk(256,256),snap=mk(2,2);
+const ang3=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y,a.z-b.z],v=[c.x-b.x,c.y-b.y,c.z-b.z],d=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/((Math.hypot(...u)*Math.hypot(...v))||1);return Math.acos(clamp(d,-1,1))*180/Math.PI};
+function stanceOf(pl,src,d){const bw=d.x2-d.x1,bh=d.y2-d.y1,side=Math.max(bw,bh)*1.3,cx=(d.x1+d.x2)/2,cy=(d.y1+d.y2)/2,c=pcv.getContext('2d');
+  c.fillStyle='#000';c.fillRect(0,0,256,256);c.drawImage(src,cx-side/2,cy-side/2,side,side,0,0,256,256);
+  let r;try{r=pl.detect(pcv)}catch(e){return null}if(!r||!r.worldLandmarks||!r.worldLandmarks.length)return null;
+  const w=r.worldLandmarks[0],l=r.landmarks[0],ok=i=>(l[i].visibility??1)>0.4,ks=[];
+  if(ok(23)&&ok(25)&&ok(27))ks.push(ang3(w[23],w[25],w[27]));if(ok(24)&&ok(26)&&ok(28))ks.push(ang3(w[24],w[26],w[28]));if(!ks.length)return null;
+  const hand=Math.max(-w[15].y,-w[16].y);return{k:Math.round(ks.reduce((a,b)=>a+b)/ks.length),h:Math.round(hand*100)}}
+
+/* ---------- tracker ---------- */
+class Tracker{
+  constructor(seeds){this.ids=[0,1,2,3].map(i=>({sig:seeds[i]?Float32Array.from(seeds[i].sig):null,fx:seeds[i]?seeds[i].fx:null,last:null}))}
+  cost(i,d,t){const I=this.ids[i];let c=I.sig?1.3*hdist(I.sig,d.sig):0.7;
+    if(I.last){const dt=t-I.last.t;if(dt<8){const dist=Math.hypot(d.x-I.last.x,d.y-I.last.y);c+=0.9*Math.min(dist/(0.8+5.5*dt),2.5);
+      if(dt<6&&(d.y<NET)!==(I.last.y<NET)&&Math.abs(d.y-NET)>0.8)c+=2.5}else c+=0.3}else c+=0.3;
+    if(I.fx!=null){const mx=d.y<NET?CW-d.x:d.x,long=!I.last||t-I.last.t>6;c+=(long?1.1:0.3)*Math.min(1,Math.abs(mx-I.fx)/CW*1.6)}return c}
+  step(dets,t){const n=dets.length,C=[0,1,2,3].map(i=>dets.map(d=>this.cost(i,d,t))),UN=1.5,a=[-1,-1,-1,-1],used=Array(n).fill(false);
+    let best=Infinity,bestA=[-1,-1,-1,-1];
+    const pen=()=>{const s=a.map(j=>j<0||Math.abs(dets[j].y-NET)<0.9?0:(dets[j].y<NET?-1:1));let p=0;if(s[0]&&s[1]&&s[0]!==s[1])p+=2.5;if(s[2]&&s[3]&&s[2]!==s[3])p+=2.5;for(const i of[0,1])for(const j of[2,3])if(s[i]&&s[j]&&s[i]===s[j])p+=1.2;return p};
+    const rec=(i,acc)=>{if(acc>=best)return;if(i===4){const tot=acc+pen();if(tot<best){best=tot;bestA=a.slice()}return}
+      a[i]=-1;rec(i+1,acc+(n?UN:0));for(let j=0;j<n;j++)if(!used[j]){used[j]=true;a[i]=j;rec(i+1,acc+C[i][j]);used[j]=false}a[i]=-1};
+    rec(0,0);
+    return bestA.map((j,i)=>{if(j<0)return null;const d=dets[j],I=this.ids[i];
+      if(!I.sig)I.sig=Float32Array.from(d.sig);else if(hdist(I.sig,d.sig)<0.7){let s1=0,s2=0;for(let k=0;k<32;k++){I.sig[k]=0.9*I.sig[k]+0.1*d.sig[k]}}
+      const mx=d.y<NET?CW-d.x:d.x;I.fx=I.fx==null?mx:0.985*I.fx+0.015*mx;I.last={x:d.x,y:d.y,t};d.id=i;return d})}
+}
+
+/* ---------- storage: IndexedDB on this phone, shared with the rest of Padel Coach ---------- */
+let db=null,dbChecked=true;const LS='padelTracker.v1';
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('padelcoach',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
+const tellApp=m=>{try{if(window.top!==window.self)parent.postMessage(m,location.origin)}catch(e){}};
+const store={
+  async list(){const ks=(await IDB.keys()).filter(k=>String(k).startsWith('trk:m:')),out=[];for(const k of ks){const v=await IDB.get(k);if(v)out.push(v)}return out},
+  async saveMatch(m){await IDB.set('trk:m:'+m.id,m);tellApp({type:'matchSaved'})},
+  async saveTracks(id,str){await IDB.set('trk:t:'+id,str);return 1},
+  async loadTracks(id,n){return (await IDB.get('trk:t:'+id))||null},
+  async del(m){await IDB.del('trk:m:'+m.id);await IDB.del('trk:t:'+m.id);tellApp({type:'matchSaved'})}
+};
+async function migrateLS(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o||!o.m)return;for(const id in o.m){await IDB.set('trk:m:'+id,o.m[id]);if(o.t&&o.t[id])await IDB.set('trk:t:'+id,o.t[id])}localStorage.removeItem(LS)}catch(e){}}
+const encTracks=sm=>sm.map(s=>Math.round(s.t*100)+'|'+s.p.map(p=>p?Math.round(p.x*100)+','+Math.round(p.y*100)+(p.k!=null?(p.cut?',1':',0')+','+p.k+','+p.h:(p.cut?',1':'')):'').join('|')).join('\n');
+const decTracks=str=>str.split('\n').filter(Boolean).map(l=>{const a=l.split('|');return{t:+a[0]/100,p:a.slice(1,5).map(q=>{if(!q)return null;const b=q.split(',');const o={x:+b[0]/100,y:+b[1]/100,cut:b[2]==='1'};if(b.length>=5){o.k=+b[3];o.h=+b[4]}return o})}});
+
+/* ---------- post-processing ---------- */
+function series(sm){ // per player: arrays aligned to sample times, gaps<=1.6s interpolated, median smoothed
+  const T=sm.map(s=>s.t),n=T.length;
+  return[0,1,2,3].map(i=>{const X=new Float64Array(n).fill(NaN),Y=new Float64Array(n).fill(NaN);
+    sm.forEach((s,k)=>{const p=s.p[i];if(p){X[k]=p.x;Y[k]=p.y}});
+    let last=-1;for(let k=0;k<n;k++){if(!isNaN(X[k])){if(last>=0&&k-last>1&&T[k]-T[last]<=1.6){for(let j=last+1;j<k;j++){const f=(T[j]-T[last])/(T[k]-T[last]);X[j]=X[last]+f*(X[k]-X[last]);Y[j]=Y[last]+f*(Y[k]-Y[last])}}last=k}}
+    const med=(A)=>{const B=Float64Array.from(A);for(let k=1;k<n-1;k++){const a=A[k-1],b=A[k],c=A[k+1];if(!isNaN(a)&&!isNaN(b)&&!isNaN(c))B[k]=a+b+c-Math.max(a,b,c)-Math.min(a,b,c)}return B};
+    const Xs=med(X),Ys=med(Y),V=new Float64Array(n).fill(NaN);
+    for(let k=1;k<n-1;k++){const dt=T[k+1]-T[k-1];if(dt>0&&dt<2.6&&!isNaN(Xs[k-1])&&!isNaN(Xs[k+1]))V[k]=Math.hypot(Xs[k+1]-Xs[k-1],Ys[k+1]-Ys[k-1])/dt}
+    return{X:Xs,Y:Ys,V}})}
+function findPoints(sm,P,dur){
+  const T=sm.map(s=>s.t),n=T.length;if(n<5)return{pts:[],mode:'none'};
+  const ready=(k,strict)=>{let vis=0,still=0;const deep=[[],[]];
+    for(let i=0;i<4;i++){if(isNaN(P[i].X[k]))continue;vis++;if(!(P[i].V[k]>=0.45))still++;if(Math.abs(P[i].Y[k]-NET)>6.2)deep[i<2?0:1].push(P[i].X[k])}
+    if(vis<3||still<vis-1||!deep[0].length||!deep[1].length)return false;
+    if(!strict)return true;return deep[0].some(a=>deep[1].some(b=>(a-CW/2)*(b-CW/2)<0))};
+  const run=(strict,minW)=>{const ev=[];let k=0;
+    while(k<n){if(!ready(k,strict)){k++;continue}let j=k;while(j+1<n&&ready(j+1,strict)&&T[j+1]-T[j]<1.6)j++;
+      if(T[j]-T[k]+(T[1]-T[0])>=minW){const rel=j+1<n?T[j+1]:T[j];if(!ev.length||rel-ev[ev.length-1]>8)ev.push(rel)}k=j+1}
+    return ev};
+  let ev=run(true,0.9),mode='serve';const mins=dur/60;
+  if(mins>3&&ev.length<0.6*mins){const e2=run(false,1.4);if(e2.length>ev.length){ev=e2;mode='still'}}
+  const meanV=k=>{let s=0,c=0;for(let i=0;i<4;i++)if(P[i].V[k]>=0){s+=P[i].V[k];c++}return c?s/c:NaN};
+  const pts=ev.map((r,q)=>{const next=q+1<ev.length?ev[q+1]-2:dur;let e=Math.min(r+25,next,dur);
+    let k=T.findIndex(t=>t>=r+2.5),dead=-1;
+    for(;k>=0&&k<n&&T[k]<e;k++){const v=meanV(k);let hug=false;for(const[a,b]of[[0,1],[2,3]])if(!isNaN(P[a].X[k])&&!isNaN(P[b].X[k])&&Math.hypot(P[a].X[k]-P[b].X[k],P[a].Y[k]-P[b].Y[k])<0.9)hug=true;
+      if(v<0.4||hug){if(dead<0)dead=T[k];if(T[k]-dead>=(hug?1:2)){e=dead+0.5;break}}else dead=-1}
+    return{s:Math.max(0,r-1.2),r,e:Math.max(e,r+2),res:null}});
+  return{pts,mode}}
+function stats(M){
+  const sm=M.samples,P=M.P,T=sm.map(s=>s.t),n=T.length,n0=n,dt=k=>{const a=k>0?T[k]-T[k-1]:0,b=k<n-1?T[k+1]-T[k]:0;return Math.min(1.6,(a+b)/2||b||a)};
+  const live=M.points.filter(p=>p.res!=='skip');
+  const inR=new Uint8Array(n);if(live.length){let q=0;const L=[...live].sort((a,b)=>a.r-b.r);for(let k=0;k<n;k++){while(q<L.length&&L[q].e<T[k])q++;for(let z=q;z<L.length&&L[z].r-0.3<=T[k];z++)if(T[k]<=L[z].e){inR[k]=1;break}}}else inR.fill(1);
+  const pl=[0,1,2,3].map(i=>{const z=[0,0,0];let dist=0,glass=0,gn=0,seen=0;const heat=new Float32Array(400);
+    for(let k=0;k<n;k++){if(!inR[k])continue;const x=P[i].X[k],y=P[i].Y[k];if(isNaN(x))continue;const w=dt(k);seen+=w;z[zoneOf(y)]+=w;
+      const far=y<NET,hx=far?CW-x:x,hy=far?CL-y:y;const cx=clamp(Math.floor(hx*2),0,19),cy=clamp(Math.floor((hy-NET)*2),0,19);heat[cy*20+cx]+=w;
+      if(zoneOf(y)===2){glass+=far?y:CL-y;gn++}
+      if(k>0&&inR[k-1]&&!isNaN(P[i].X[k-1])&&T[k]-T[k-1]<=1.6){const d=Math.hypot(x-P[i].X[k-1],y-P[i].Y[k-1]);if(d/(T[k]-T[k-1])<7)dist+=d}}
+    const tot=z[0]+z[1]+z[2];return{z:z.map(v=>tot?v/tot:NaN),dist,seen,glass:gn?glass/gn:NaN,heat:Array.from(heat,v=>Math.round(v*10)/10)}});
+  // pair metrics (team A = you + partner)
+  let both=0,split=0,netBoth=0,backBoth=0,lat=0,left=0,pairT=0,oSplit=0,oNet=0,oT=0;
+  for(let k=0;k<n;k++){if(!inR[k])continue;const w=dt(k);
+    const pr=(a,b)=>{if(isNaN(P[a].X[k])||isNaN(P[b].X[k]))return null;return[P[a].X[k],P[a].Y[k],P[b].X[k],P[b].Y[k]]};
+    const A=pr(0,1);if(A){pairT+=w;const da=Math.abs(A[1]-NET),dbb=Math.abs(A[3]-NET);if(Math.abs(da-dbb)>3.5)split+=w;if(da<ZN&&dbb<ZN)netBoth+=w;if(da>=ZM&&dbb>=ZM)backBoth+=w;lat+=w*Math.abs(A[0]-A[2]);
+      const far=A[1]<NET,mx=far?CW-A[0]:A[0],px=far?CW-A[2]:A[2];if(mx<px)left+=w}
+    const B=pr(2,3);if(B){oT+=w;const da=Math.abs(B[1]-NET),dbb=Math.abs(B[3]-NET);if(Math.abs(da-dbb)>3.5)oSplit+=w;if(da<ZN&&dbb<ZN)oNet+=w}}
+  const pair={split:pairT?split/pairT:NaN,netBoth:pairT?netBoth/pairT:NaN,backBoth:pairT?backBoth/pairT:NaN,lat:pairT?lat/pairT:NaN,left:pairT?left/pairT:NaN,oSplit:oT?oSplit/oT:NaN,oNet:oT?oNet/oT:NaN};
+  // points
+  const c={};for(const p of M.points)if(p.res)c[p.res]=(c[p.res]||0)+1;
+  const won=(c.myW||0)+(c.ptW||0)+(c.opE||0),lost=(c.myE||0)+(c.ptE||0)+(c.opW||0);
+  const errZ=[0,0,0];for(const p of M.points)if(p.res==='myE'){const k=nearestK(T,p.e-0.5);if(k>=0&&!isNaN(P[0].Y[k]))errZ[zoneOf(P[0].Y[k])]++}
+  const byShot={err:{},win:{}};for(const p of M.points){if(!p.sh)continue;if(p.res==='myE')byShot.err[p.sh]=(byShot.err[p.sh]||0)+1;if(p.res==='myW')byShot.win[p.sh]=(byShot.win[p.sh]||0)+1}
+  const stance=[0,1].map(i=>{let n=0,low=0,up=0;const ks=[];for(let k=0;k<n0;k++){if(!inR[k])continue;const q=sm[k].p[i];if(!q||q.k==null)continue;n++;ks.push(q.k);if(q.k<=150)low++;if(q.h>=10)up++}
+    ks.sort((a,b)=>a-b);return{n,low:n>=12?low/n:NaN,up:n>=12?up/n:NaN,med:n>=12?ks[ks.length>>1]:NaN}});
+  const rallyLen=live.length?live.reduce((s,p)=>s+(p.e-p.r),0)/live.length:NaN;
+  return{pl,pair,c,won,lost,errZ,byShot,stance,rallyLen,nPts:live.length,rallyTime:live.reduce((s,p)=>s+(p.e-p.r),0)}}
+function nearestK(T,t){let lo=0,hi=T.length-1;if(hi<0)return-1;while(lo<hi){const m=(lo+hi)>>1;if(T[m]<t)lo=m+1;else hi=m}return lo}
+
+function tips(st){
+  const me=st.pl[0],pr=st.pair,out=[];if(!me||!isFinite(me.z[0]))return[{h:'Not enough data on you yet',p:'The tracker could not follow you for long enough. Check the court corners and that you wore a color different from your partner.',m:''}];
+  const mid=me.z[1],net=me.z[0];
+  if(mid>0.2)out.push({h:'Spend less time in the middle',p:'Between the net zone and the back you are too far back to volley and too close to defend. After you hit, move either all the way forward or back to about 2 m from the glass. Don\'t stop halfway.',m:`You: ${pc(mid)} of rally time in the middle. Rule of thumb: under 15–20%.`,w:mid});
+  if(pr.split>0.25)out.push({h:'Move with your partner',p:'When one of you is at the net and the other is back, the gap between you is easy to hit through. Go forward together and drop back together, as if tied by a rope.',m:`You were split ${pc(pr.split)} of the time. Your opponents: ${pc(pr.oSplit)}. Rule of thumb: under 20%.`,w:pr.split});
+  if(net<0.3)out.push({h:'Take the net more often',p:'Most points are won by the pair at the net. Good moments to go forward: after a lob that clears them, or after a slow ball that makes them hit up.',m:`You: ${pc(net)} at the net. Your team was both at the net ${pc(pr.netBoth)} of the time; your opponents ${pc(pr.oNet)}.`,w:0.3-net+0.1});
+  if(isFinite(me.glass)&&me.glass<1.3)out.push({h:'Give yourself room from the back glass',p:'You defend very close to the back wall. That leaves no space to let the ball come off the glass. Start defending about 2 m in front of it.',m:`Your average distance from the back glass when defending: ${me.glass.toFixed(1)} m.`,w:0.3});
+  if(isFinite(pr.lat)&&(pr.lat>6.2||pr.lat<2.4))out.push({h:pr.lat>6.2?'Close the middle':'Spread out a little',p:pr.lat>6.2?'There is a big gap between you and your partner, and the middle of the court is open. Shift toward the centre together when the ball is on the other side.':'You and your partner are often very close side by side, which leaves the side walls open. Each of you should cover your own half.',m:`Average side-to-side gap: ${pr.lat.toFixed(1)} m. Rule of thumb: about 3–5 m.`,w:0.25});
+  const lost=st.lost,mE=st.c.myE||0;
+  if(lost>=8&&mE/lost>=0.4){const zi=st.errZ.indexOf(Math.max(...st.errZ));out.push({h:'Cut your own errors first',p:'Most points you lose are your own errors, not the opponents\' winners. At your stage, keeping the ball in play wins more than hitting harder. Aim through the middle and use high, deep lobs.',m:`${mE} of ${lost} lost points were your errors${st.errZ[zi]>=2?`, most often in the ${ZNAME[zi].toLowerCase()} zone (${st.errZ[zi]})`:''}.`,w:0.5})}
+  const eS=Object.entries(st.byShot.err).sort((a,b)=>b[1]-a[1]),eT=eS.reduce((a,b)=>a+b[1],0);
+  if(eT>=4&&eS[0][1]/eT>=0.3)out.push({h:'Biggest leak: '+(SHOTLONG[eS[0][0]]||eS[0][0]),p:'This shot gives away more points than any other. Practice it before your next match, then tag the next match the same way to see whether it improves.',m:`${eS[0][1]} of your ${eT} errors with a tagged shot.`,w:0.65,practice:eS[0][0]});
+  const so=st.stance[0];
+  if(isFinite(so.low)&&so.low<0.4)out.push({h:'Get lower between shots',p:'Your knees were nearly straight for most of the rally time we could read. A lower stance lets you push off faster and reach low balls without bending at the waist.',m:`Knees clearly bent (150° or less) ${pc(so.low)} of the time; median knee angle ${so.med}°.`,w:0.45,practice:'ready'});
+  if(isFinite(so.up)&&so.up<0.5)out.push({h:'Keep the racket up',p:'Between shots your racket hand dropped below waist height. Keep the racket in front of your chest so volleys and blocks are already half-prepared.',m:`Racket hand above waist height ${pc(so.up)} of the time.`,w:0.4,practice:'ready'});
+  if(st.won+st.lost<15)out.push({h:'Tag the points to unlock more',p:'Open the Points tab and tag how each point ended. With 15 or more tagged, the tips can say where your errors happen and how the share of points you win changes over time.',m:`${st.won+st.lost} tagged so far.`,w:0.05});
+  if(!out.length)out.push({h:'Solid positioning',p:'Nothing stands out against the usual rules of thumb. Keep tagging points and watch whether your errors drop from match to match.',m:`Net ${pc(net)}, middle ${pc(mid)}, split ${pc(pr.split)}.`,w:0});
+  return out.sort((a,b)=>(b.w||0)-(a.w||0))}
+
+/* ---------- views ---------- */
+const views=['vHome','vSetup','vRun','vMatch'];
+function show(v){views.forEach(id=>$('#'+id).hidden=id!==v);$('#homeBtn').hidden=v==='vHome'||v==='vRun';scrollTo(0,0)}
+$('#homeBtn').onclick=()=>{if(M&&M.dirty)saveMatchSoon(0);stopVideo();show('vHome');renderHome()};
+
+/* ---------- home ---------- */
+let matches=[];
+async function renderHome(){
+  try{matches=(await store.list()).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created))}catch(e){matches=[]}
+  $('#dbNote').textContent='Matches are saved on this phone. Progress → Back up keeps a copy.';
+  const L=$('#mlist');
+  if(!matches.length){L.innerHTML='<p class="mut" style="margin:0">No matches yet. Record one, then tap “Analyze a match video”.</p>'}
+  else L.innerHTML=matches.map((m,i)=>{const s=m.sum||{};return`<button class="mcard" data-i="${i}"><span><b>${esc(new Date(m.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><span class="k"><span>Net <em>${pc(s.net)}</em></span><span>Middle <em>${pc(s.mid)}</em></span><span>Split <em>${pc(s.split)}</em></span>${s.won+s.lost?`<span>Won <em>${s.won}/${s.won+s.lost}</em></span>`:''}</span></span><span class="mut small">${esc(fmt(m.file&&m.file.dur||0))}</span></button>`}).join('');
+  $$('.mcard').forEach(b=>b.onclick=()=>openMatch(matches[+b.dataset.i]));
+  renderProgress()}
+const PROG=[{k:'net',l:'You at the net',f:v=>pc(v)},{k:'mid',l:'You in the middle',f:v=>pc(v)},{k:'split',l:'Pair split',f:v=>pc(v)},{k:'wonP',l:'Points won',f:v=>pc(v)},{k:'err10',l:'Your errors per 10 points',f:v=>v.toFixed(1)}];
+let progK='net';
+function renderProgress(){
+  const ms=[...matches].filter(m=>m.sum).sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));$('#progSec').hidden=ms.length<2;if(ms.length<2)return;
+  $('#progChips').innerHTML=PROG.map(p=>`<button class="chip" data-k="${p.k}" aria-pressed="${p.k===progK}">${p.l}</button>`).join('');
+  $$('#progChips .chip').forEach(b=>b.onclick=()=>{progK=b.dataset.k;renderProgress()});
+  const P=PROG.find(p=>p.k===progK),val=m=>{const s=m.sum;if(progK==='wonP')return s.won+s.lost>=10?s.won/(s.won+s.lost):NaN;if(progK==='err10')return s.won+s.lost>=10?10*s.myE/(s.won+s.lost):NaN;return s[progK]};
+  const pts=ms.map((m,i)=>({i,v:val(m),d:m.date})).filter(p=>isFinite(p.v));
+  $('#progNote').textContent=pts.length<2?(progK==='wonP'||progK==='err10'?'Shown once 2 matches each have 10+ tagged points.':'Not enough data yet.'):'';
+  const svg=$('#progChart svg');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||pts.length<2){svg.innerHTML='';return}
+    const mx=Math.max(...pts.map(p=>p.v))*1.15||1,x=i=>36+(W-56)*(pts.length>1?i/(pts.length-1):0.5),y=v=>H-26-(H-40)*v/mx;
+    let s=`<line x1="36" x2="${W-14}" y1="${H-26}" y2="${H-26}" stroke="currentColor" opacity=".2"/>`;
+    s+=`<polyline fill="none" stroke="var(--court)" stroke-width="3" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`;
+    pts.forEach((p,i)=>{s+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="var(--court)"/>`;if(i===pts.length-1||i===0)s+=`<text x="${x(i)}" y="${y(p.v)-12}" text-anchor="middle" font-size="13" fill="currentColor" font-weight="600">${esc(P.f(p.v))}</text>`;
+      if(W>420||i===0||i===pts.length-1)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${esc(new Date(p.d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}))}</text>`});
+    svg.innerHTML=s};
+  if(!svg._ro){svg._ro=new ResizeObserver(()=>svg._draw&&svg._draw());svg._ro.observe(svg)}svg._draw=draw;draw()}
+
+/* ---------- setup ---------- */
+const vid=$('#rv');vid.muted=true;vid.playsInline=true;
+let F=null,geo=null,calPts=null,frameCv=mk(2,2),setupDets=[],meIdx=-1,step=1,setupT=0,benchS=0;
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openSetup(f)};
+async function openSetup(file){
+  F=file;show('vSetup');setStep(1);$('#setupMsg').textContent='Opening the video…';
+  $('#fileInfo').textContent=file.name+' · '+(file.size/1e9).toFixed(2)+' GB';
+  if(vid.src)URL.revokeObjectURL(vid.src);vid.src=URL.createObjectURL(file);
+  const ok=await Promise.race([once(vid,'loadedmetadata').then(()=>true),once(vid,'error').then(()=>false),sleep(15000).then(()=>false)]);
+  if(!ok||!vid.videoWidth){$('#setupMsg').textContent='This browser can\'t read that video. Record with "High efficiency video" off, or open this page in Chrome.';return}
+  const W=vid.videoWidth,H=vid.videoHeight;frameCv=mk(W,H);
+  $('#fileInfo').textContent=file.name+' · '+fmt(vid.duration)+' · '+W+'×'+H;
+  calPts=[[W*0.34,H*0.3],[W*0.66,H*0.3],[W*0.86,H*0.78],[W*0.14,H*0.78]];
+  $('#scrub').max=vid.duration;$('#mDate').value=file.lastModified?(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date(file.lastModified)):today();
+  await seekDraw(Math.min(vid.duration*0.3,60));$('#scrub').value=setupT;
+  $('#setupMsg').textContent='Loading the player detector (about 8 MB)…';
+  loadModel(p=>{$('#setupMsg').textContent='Loading the player detector… '+Math.round(p*100)+'%'}).then(()=>{$('#setupMsg').textContent='Detector ready (running on '+tf.getBackend()+').'}).catch(e=>{$('#setupMsg').textContent='Could not load the detector: '+e.message})}
+async function seekDraw(t){setupT=t;vid.currentTime=t;await Promise.race([once(vid,'seeked'),sleep(4000)]);frameCv.getContext('2d').drawImage(vid,0,0);$('#scrubT').textContent=fmt(t);drawCal()}
+let scrubBusy=false,scrubWant=null;
+$('#scrub').oninput=async e=>{scrubWant=+e.target.value;if(scrubBusy)return;scrubBusy=true;while(scrubWant!==null){const t=scrubWant;scrubWant=null;await seekDraw(t)}scrubBusy=false;if(step===2)findPlayers()};
+$('#nearSet').onchange=()=>drawCal();
+const cal=$('#cal');let drag=-1,loupe=null;
+function calScale(){const r=cal.getBoundingClientRect();return{r,k:frameCv.width/r.width}}
+function drawCal(){if(!calPts||frameCv.width<3)return;
+  const W=frameCv.width,H=frameCv.height,dpr=Math.min(2,devicePixelRatio||1),cw=cal.clientWidth||600;cal.width=Math.round(cw*dpr);cal.height=Math.round(cw*dpr*H/W);
+  const c=cal.getContext('2d'),k=cal.width/W;c.drawImage(frameCv,0,0,cal.width,cal.height);
+  geo=makeGeo(calPts,$('#nearSet').value,W,H);
+  const u=Math.max(1.5,cal.width/420);
+  if(geo&&step===1){c.save();c.lineWidth=2*u;
+    const seg=(a,b,col,dash)=>{c.strokeStyle=col;c.setLineDash(dash?[6*u,5*u]:[]);c.beginPath();let pen=false;for(let i=0;i<=40;i++){const f=i/40,p=geo.proj(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);if(!p||Math.abs(p[0])>3*W||Math.abs(p[1])>3*H){pen=false;continue}pen?c.lineTo(p[0]*k,p[1]*k):c.moveTo(p[0]*k,p[1]*k);pen=true}c.stroke()};
+    const Y='#dcf03c';seg([0,0],[CW,0],Y);seg([CW,0],[CW,CL],Y);seg([CW,CL],[0,CL],Y);seg([0,CL],[0,0],Y);seg([0,NET-SERV],[CW,NET-SERV],Y);seg([0,NET+SERV],[CW,NET+SERV],Y);seg([CW/2,NET-SERV],[CW/2,NET+SERV],Y);seg([-0.3,NET],[CW+0.3,NET],'#fff',1);c.restore()}
+  if(step===1)calPts.forEach((p,i)=>{const x=p[0]*k,y=p[1]*k;c.fillStyle=i<2?'#dcf03c':'#ff8ad8';c.strokeStyle='#0c1a2e';c.lineWidth=2*u;c.beginPath();c.arc(x,y,11*u,0,7);c.fill();c.stroke();c.fillStyle='#0c1a2e';c.font=`700 ${13*u}px Barlow`;c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+0.5)});
+  if(step>=2){setupDets.forEach((d,i)=>{const me=i===meIdx,team=meIdx>=0?roleOf(i):-1;c.lineWidth=(me?4:2.5)*u;c.strokeStyle=team>=0?PCOL[team]:'#fff';c.strokeRect(d.x1*k,d.y1*k,(d.x2-d.x1)*k,(d.y2-d.y1)*k);
+    if(team>=0){c.fillStyle=PCOL[team];c.font=`700 ${14*u}px Barlow`;c.textAlign='left';c.textBaseline='bottom';c.fillText(['You','Partner','Opp 1','Opp 2'][team],d.x1*k,d.y1*k-3*u)}})}
+  if(loupe&&drag>=0){const p=calPts[drag],R=62*u,zx=p[0]<W/2?cal.width-R-10*u:R+10*u,zy=R+10*u,z=3;c.save();c.beginPath();c.arc(zx,zy,R,0,7);c.clip();
+    c.drawImage(frameCv,p[0]-R/(k*z),p[1]-R/(k*z),2*R/(k*z),2*R/(k*z),zx-R,zy-R,2*R,2*R);c.strokeStyle='#ff3b30';c.lineWidth=1.5*u;c.beginPath();c.moveTo(zx-R,zy);c.lineTo(zx+R,zy);c.moveTo(zx,zy-R);c.lineTo(zx,zy+R);c.stroke();c.restore();
+    c.strokeStyle='#fff';c.lineWidth=3*u;c.beginPath();c.arc(zx,zy,R,0,7);c.stroke()}}
+cal.addEventListener('pointerdown',e=>{const{r,k}=calScale(),x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;
+  if(step===1){let bi=-1,bd=1e9;calPts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;bi=i}});if(bd<34*k){drag=bi;loupe=true;cal.setPointerCapture(e.pointerId);e.preventDefault();drawCal()}}
+  else if(step===2){const i=setupDets.findIndex(d=>x>=d.x1-8*k&&x<=d.x2+8*k&&y>=d.y1-8*k&&y<=d.y2+8*k);if(i>=0){meIdx=i;$('#toStep3').disabled=false;drawCal();$('#setupMsg').textContent=partnerMsg()}}});
+cal.addEventListener('pointermove',e=>{if(drag<0)return;const{r,k}=calScale();calPts[drag]=[clamp((e.clientX-r.left)*k,0,frameCv.width),clamp((e.clientY-r.top)*k,0,frameCv.height)];drawCal()});
+const endDrag=()=>{if(drag>=0){drag=-1;loupe=null;drawCal()}};cal.addEventListener('pointerup',endDrag);cal.addEventListener('pointercancel',endDrag);
+new ResizeObserver(()=>{if(!$('#vSetup').hidden)drawCal()}).observe(cal);
+function roleOf(i){if(meIdx<0)return-1;if(i===meIdx)return 0;const me=setupDets[meIdx],side=d=>d.y<NET;const mates=setupDets.map((d,j)=>j).filter(j=>j!==meIdx&&side(setupDets[j])===side(me));const opp=setupDets.map((d,j)=>j).filter(j=>side(setupDets[j])!==side(me));
+  if(mates[0]===i)return 1;const oi=opp.indexOf(i);return oi===0?2:oi===1?3:-1}
+function partnerMsg(){const roles=setupDets.map((d,i)=>roleOf(i));return roles.includes(1)?'Got it. Your partner and opponents are labelled. If the labels look wrong, tap yourself again or pick another frame.':'Got it. Your partner wasn\'t found in this frame. That\'s fine: the tracker will pick them up later.'}
+function setStep(s){step=s;['#st1','#st2','#st3'].forEach((id,i)=>$(id).classList.toggle('on',i===s-1));
+  $('#calibBox').hidden=s!==1;$('#calibActions').hidden=s!==1;$('#meActions').hidden=s!==2;$('#optBox').hidden=s!==3;$('#scrubRow').hidden=s===3;
+  $('#setupTitle').textContent=['Mark the court','Tap yourself','Start the analysis'][s-1];if(frameCv.width>2)drawCal()}
+$('#cancelSetup').onclick=()=>{show('vHome');renderHome()};
+$('#toStep2').onclick=()=>{if(!geo){$('#setupMsg').textContent='Those four points don\'t form a court. Check that 1–2 are the far corners.';return}setStep(2);findPlayers()};
+$('#backStep1').onclick=()=>{setupDets=[];meIdx=-1;setStep(1)};
+$('#retryFind').onclick=()=>findPlayers();
+$('#toStep3').onclick=()=>{setStep(3);etaGuess()};
+$('#backStep2').onclick=()=>setStep(2);
+$$('input[name=hz],#boost,#stance').forEach(i=>i.onchange=etaGuess);
+function etaGuess(){const hz=+$('input[name=hz]:checked').value,b=$('#boost').checked&&geo&&geo.B?1:0.55;const per=((benchS||0.2)*b+0.01)*($('#stance').checked?1.5:1),mins=vid.duration*hz*per/60;
+  $('#etaGuess').textContent=`Estimate from this phone's speed: ${mins<1?'under a minute':'about '+Math.round(mins)+' minutes'} for this ${fmt(vid.duration)} video. Plug the phone in.`}
+async function findPlayers(){
+  meIdx=-1;setupDets=[];$('#toStep3').disabled=true;drawCal();$('#setupMsg').textContent='Looking for players…';
+  try{await loadModel()}catch(e){$('#setupMsg').textContent='Detector not available: '+e.message;return}
+  const b0=performance.now();setupDets=await detectFrame(capture(frameCv,geo,true),geo);const b1=performance.now();await detectFrame(capture(frameCv,geo,true),geo);benchS=(performance.now()-b1)/1000||(b1-b0)/1000;drawCal();
+  $('#setupMsg').textContent=setupDets.length?`Found ${setupDets.length} player${setupDets.length>1?'s':''} on court. Tap the box around you.`:'No players found on court in this frame. Move the slider to another frame, or go back and check the corners.'}
+
+/* ---------- run ---------- */
+let RUN=null,M=null;
+$('#startRun').onclick=()=>startRun();
+async function startRun(){
+  const hz=+$('input[name=hz]:checked').value,boost=$('#boost').checked,useSt=$('#stance').checked,seeds=[null,null,null,null];
+  let pl=null;if(useSt){$('#eta').textContent='Loading the stance model…';try{pl=await loadPose()}catch(e){pl=null}}
+  if(pl){snap.width=vid.videoWidth;snap.height=vid.videoHeight}
+  setupDets.forEach((d,i)=>{const r=roleOf(i);if(r>=0)seeds[r]={sig:d.sig,fx:d.y<NET?CW-d.x:d.x}});
+  const g=geo,tracker=new Tracker(seeds),dur=vid.duration,samples=[];
+  const R={stop:false,cancel:false,paused:false,autoP:false,samples,t0:performance.now(),tDone:0,seen:0,res:null};RUN=R;
+  show('vRun');$('#pauseRun').textContent='Pause';$('#eta').textContent='Starting…';$('#pct').textContent='0%';$('#barFill').style.width='0';
+  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  const ov=$('#ovl');ov.width=640;ov.height=Math.round(640*vid.videoHeight/vid.videoWidth);const oc=ov.getContext('2d'),kk=640/vid.videoWidth;
+  $('#miniSvg').innerHTML=courtLinesSvg(false)+'<g id="miniDots"></g>';
+  const interval=1/hz;let busy=false,next=0,ema=Math.max(0.05,(benchS||0.25)*(boost&&g.B?1:0.55));
+  const process=async(t,gs,fr)=>{
+    const dets=await detectFrame(gs,g),ass=tracker.step(dets,t);
+    const row=ass.map(d=>d?{x:Math.round(d.x*100)/100,y:Math.round(d.y*100)/100,cut:d.cut}:null);
+    if(pl&&fr)for(const i of [0,1]){const d=ass[i];if(d&&d.y>NET&&!d.cut&&d.y2-d.y1>=100){const st=stanceOf(pl,fr,d);if(st){row[i].k=st.k;row[i].h=st.h}}}
+    samples.push({t,p:row});
+    R.tDone=t;R.seen=ass.filter(Boolean).length;
+    oc.lineWidth=3;ass.forEach((d,i)=>{if(!d)return;oc.strokeStyle=PCOL[i];oc.strokeRect(d.x1*kk,d.y1*kk,(d.x2-d.x1)*kk,(d.y2-d.y1)*kk)});
+    $('#miniDots').innerHTML=ass.map((d,i)=>d?`<circle cx="${d.x.toFixed(2)}" cy="${d.y.toFixed(2)}" r="0.45" fill="${PCOL[i]}" stroke="#0c1a2e" stroke-width="0.1"/>`:'').join('');
+    progress(R,dur)};
+  const vis=()=>{if(document.hidden){if(!vid.paused){vid.pause();R.autoP=true}}else if(R.autoP){R.autoP=false;if(!R.paused)vid.play().catch(()=>{})}};
+  document.addEventListener('visibilitychange',vis);
+  vid.pause();vid.playbackRate=1;vid.currentTime=0;await Promise.race([once(vid,'seeked'),sleep(3000)]);R.t0=performance.now();
+  if('requestVideoFrameCallback' in vid){
+    await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};R.res=fin;
+      const onF=(now,meta)=>{if(done)return;if(R.stop||R.cancel)return fin();const t=meta.mediaTime;
+        if(!busy&&t>=next){busy=true;next=t+interval;const w0=performance.now();const gs=capture(vid,g,boost);oc.drawImage(vid,0,0,ov.width,ov.height);if(pl)snap.getContext('2d').drawImage(vid,0,0);
+          process(t,gs,pl?snap:null).then(()=>{ema=0.8*ema+0.2*(performance.now()-w0)/1000;if(!R.paused&&!R.autoP)vid.playbackRate=clamp(0.85*interval/ema,0.0625,8);busy=false;if(vid.ended)fin()}).catch(e=>{busy=false;console.error(e)})}
+        if(!vid.ended)vid.requestVideoFrameCallback(onF)};
+      vid.addEventListener('ended',()=>{const w=()=>busy?setTimeout(w,50):fin();w()},{once:true});
+      vid.requestVideoFrameCallback(onF);vid.playbackRate=clamp(0.85*interval/ema,0.0625,8);vid.play().catch(e=>{$('#eta').textContent='The browser blocked playback: '+e.message})})}
+  else{for(let t=0;t<dur&&!R.stop&&!R.cancel;t+=interval){while(R.paused||document.hidden)await sleep(300);vid.currentTime=t;await Promise.race([once(vid,'seeked'),sleep(4000)]);const gs=capture(vid,g,boost);oc.drawImage(vid,0,0,ov.width,ov.height);if(pl)snap.getContext('2d').drawImage(vid,0,0);await process(t,gs,pl?snap:null)}}
+  vid.pause();vid.playbackRate=1;document.removeEventListener('visibilitychange',vis);try{wl&&wl.release()}catch(e){}
+  RUN=null;if(R.cancel){show('vHome');renderHome();return}
+  if(samples.length<10){show('vHome');renderHome();ask('Too little of the video was analyzed to show results.');return}
+  const id='m'+Date.now().toString(36);
+  M={id,date:$('#mDate').value||today(),created:new Date().toISOString(),file:{name:F.name,size:F.size,dur:R.stop?R.tDone:dur},geo:{set:g.set,pts:g.pts.map(p=>p.map(v=>Math.round(v))),W:g.W,H:g.Hh},hz,boost,stance:!!pl,samples,videoOK:true};
+  prep(M);const fp=findPoints(samples,M.P,M.file.dur);M.points=fp.pts;M.mode=fp.mode;
+  await saveMatch(true);openMatchObj(M)}
+function progress(R,dur){if(RUN!==R)return;const f=R.tDone/dur,el=(performance.now()-R.t0)/1000,x=R.tDone/el;
+  $('#pct').textContent=Math.floor(f*100)+'%';$('#barFill').style.width=(f*100).toFixed(1)+'%';$('#rsT').textContent=fmt(R.tDone);$('#rsP').textContent=R.seen+' / 4';$('#rsX').textContent=x.toFixed(1)+'×';
+  $('#eta').textContent=R.paused?'Paused':f>0.01?'About '+fmt((dur-R.tDone)/x)+' left':'Warming up…'}
+$('#pauseRun').onclick=()=>{if(!RUN)return;RUN.paused=!RUN.paused;if(RUN.paused)vid.pause();else vid.play().catch(()=>{});$('#pauseRun').textContent=RUN.paused?'Resume':'Pause';$('#eta').textContent=RUN.paused?'Paused':'Resuming…'};
+$('#stopRun').onclick=()=>{if(RUN){RUN.stop=true;vid.pause();RUN.res&&RUN.res()}};
+$('#cancelRun').onclick=async()=>{if(RUN&&await ask('Cancel and discard this analysis?')){RUN.cancel=true;vid.pause();RUN.res&&RUN.res()}};
+
+/* ---------- match ---------- */
+function prep(M){M.P=series(M.samples)}
+async function saveMatch(withTracks){
+  const s=stats(M),me=s.pl[0];M.st=s;
+  const doc={id:M.id,v:1,date:M.date,created:M.created,file:M.file,geo:M.geo,hz:M.hz,boost:M.boost,mode:M.mode,stance:!!M.stance,points:M.points.map(p=>({s:+p.s.toFixed(2),r:+p.r.toFixed(2),e:+p.e.toFixed(2),res:p.res||null,sh:p.sh||null,a:p.a?1:0})),tn:M.tn||0,
+    sum:{net:me.z[0],mid:me.z[1],back:me.z[2],dist:Math.round(me.dist),split:s.pair.split,netBoth:s.pair.netBoth,won:s.won,lost:s.lost,myE:s.c.myE||0,pts:s.nPts,errShot:s.byShot.err,winShot:s.byShot.win,low:s.stance[0].low,up:s.stance[0].up,knee:s.stance[0].med},
+    heat:s.pl.map(p=>p.heat)};
+  try{if(withTracks){doc.tn=M.tn=await store.saveTracks(M.id,encTracks(M.samples))}await store.saveMatch(doc);M.dirty=false;$('#matchMsg').textContent=''}
+  catch(e){$('#matchMsg').textContent='Could not save: '+(e.code||e.message)+'. Results stay on screen until you leave.'}}
+let saveT=null;function saveMatchSoon(ms=1500){M.dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>saveMatch(false),ms)}
+async function openMatch(doc){
+  show('vMatch');$('#mTitle').textContent='Loading…';$('#mSub').textContent='';
+  const str=await store.loadTracks(doc.id,doc.tn).catch(()=>null);
+  if(!str){$('#mTitle').textContent='Match data missing';$('#mSub').textContent='The position data for this match could not be loaded.';return}
+  M={...doc,samples:decTracks(str),points:doc.points.map(p=>({...p})),videoOK:false};prep(M);
+  openMatchObj(M)}
+function openMatchObj(m){M=m;show('vMatch');
+  $('#mTitle').textContent=new Date(M.date+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  $('#mSub').textContent=`${fmt(M.file.dur)} analyzed · ${M.points.filter(p=>p.res!=='skip').length} points found${M.mode==='still'?' (from pauses in play, as no clear serve setups were found)':M.mode==='none'?'':' (from serve setups)'} · ${M.file.name}`;
+  if(M.videoOK&&vid.src){$('#pvid').src=vid.src}
+  selTab('ov')}
+function selTab(t){$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['ov','pts','hm','tips'].forEach(k=>$('#t'+k[0].toUpperCase()+k.slice(1)).hidden=k!==t);
+  M.st=stats(M);if(t==='ov')renderOv();if(t==='pts')renderPts();if(t==='hm')renderHm();if(t==='tips')renderTips();if(t!=='pts')$('#pvid').pause()}
+$$('.tab').forEach(b=>b.onclick=()=>selTab(b.dataset.t));
+function renderOv(){const s=M.st,me=s.pl[0],pr=s.pair;
+  const k=(v,l)=>`<div class="kpi"><div class="fig-n">${v}</div><span>${l}</span></div>`;
+  $('#kpis').innerHTML=k(pc(me.z[0]),'You at the net')+k(pc(me.z[1]),'You in the middle')+k(Math.round(me.dist)+' m','Your distance in rallies')+(s.won+s.lost?k(s.won+'–'+s.lost,'Points won–lost (tagged)'):k(s.nPts,'Points found'));
+  $('#prows').innerHTML=s.pl.map((p,i)=>`<div class="prow"><span><span class="dot" style="background:${PCOL[i]}"></span>${NAMES[i]}</span><span class="zbar" role="img" aria-label="${ZNAME.map((z,j)=>z+' '+pc(p.z[j])).join(', ')}">${p.z.map((v,j)=>isFinite(v)?`<i style="width:${(v*100).toFixed(1)}%;background:${ZCOL[j]}" title="${ZNAME[j]} ${pc(v)}"></i>`:'').join('')}</span><span class="n">${isFinite(p.z[0])?`${pc(p.z[0])} · ${pc(p.z[1])} · ${pc(p.z[2])} · ${Math.round(p.dist)} m`:'not tracked'}</span></div>`).join('')+`<p class="small mut">Order: net · middle · back · distance.</p>`;
+  $('#pairKpis').innerHTML=k(pc(pr.netBoth),'Both at the net')+k(pc(pr.split),'Split (one up, one back)')+k(isFinite(pr.lat)?pr.lat.toFixed(1)+' m':'–','Side-to-side gap')+k(pc(pr.left),'You on the left side');
+  const so=s.stance[0],sp=s.stance[1];
+  $('#stanceBox').innerHTML='';if(isFinite(so.low)){$('#stanceBox').insertAdjacentHTML('beforeend',`<h3 style="margin-top:24px">Your stance</h3><p class="small mut" style="margin:4px 0 0">Read while you were on the near side of the court. Estimates from the match camera.</p><div class="kpis">${k(pc(so.low),'Knees clearly bent')+k(pc(so.up),'Racket hand above waist')+k(so.med+'°','Median knee angle')+(isFinite(sp.low)?k(pc(sp.low),'Partner knees bent'):'')}</div>`)}
+  const seen=me.seen,tot=s.rallyTime||M.file.dur;
+  $('#ovNote').textContent=`Figures cover ${s.nPts?'rally time only ('+s.nPts+' points)':'the whole video'}. You were tracked for ${pc(seen/tot)} of that time. Distance is an underestimate because the tracker checks ${M.hz} frame${M.hz>1?'s':''} per second.${M.st.pl[1].seen<0.3*tot?' Your partner was hard to follow, so pair figures are less reliable.':''}`}
+/* shots */
+const SHOTS=[['forehand','Forehand'],['backhand','Backhand'],['fvolley','FH volley'],['bvolley','BH volley'],['lob','Lob'],['bandeja','Bandeja'],['vibora','Víbora'],['smash','Smash'],['serve','Serve'],['backwall','Off the wall'],['other','Other']];
+const SHOTNAME=Object.fromEntries(SHOTS);
+const SHOTLONG={forehand:'forehand',backhand:'backhand',fvolley:'forehand volley',bvolley:'backhand volley',lob:'lob',bandeja:'bandeja',vibora:'víbora',smash:'smash',serve:'serve',backwall:'back-wall shot',other:'other shots'};
+function renderShots(){const p=cur>=0?M.points[cur]:null;$('#shotRow').innerHTML=SHOTS.map(([k,n])=>`<button class="chip" data-sh="${k}" aria-pressed="${!!p&&p.sh===k}">${n}</button>`).join('')}
+$('#shotRow').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b||cur<0||!M.points[cur])return;const p=M.points[cur];p.sh=p.sh===b.dataset.sh?null:b.dataset.sh;saveMatchSoon();renderShots();renderPts()};
+/* points */
+let cur=-1,stopAt=null;const pvid=$('#pvid');
+const RES={myW:['✓ My winner',1],ptW:['✓ Partner winner',1],opE:['✓ Their error',1],myE:['✗ My error',0],ptE:['✗ Partner error',0],opW:['✗ Their winner',0],skip:['Not a point',-1]};
+function renderPts(){
+  const has=M.videoOK&&!!pvid.src;$('#needVideo').hidden=has;$('#playerBox').hidden=!has;$('#tagbar').hidden=!has;
+  $('#ptsIntro').hidden=!M.points.length&&!has;
+  M.points.sort((a,b)=>a.s-b.s);
+  const s=M.st;$('#ptStats').innerHTML=s.won+s.lost?`<span>Won <b>${s.won}</b></span><span>Lost <b>${s.lost}</b></span><span>Your errors <b>${s.c.myE||0}</b></span><span>Your winners <b>${s.c.myW||0}</b></span><span class="mut">${M.points.filter(p=>!p.res).length} untagged</span>`:'';
+  $('#plist').innerHTML=M.points.length?M.points.map((p,i)=>`<button class="pt" data-i="${i}" aria-current="${i===cur}"><b>${i+1}</b><span>${fmt(p.r)} <span class="mut small">· ${Math.round(p.e-p.r)} s${p.a?' · added':''}</span></span><span class="res" style="color:${p.res?(RES[p.res][1]===1?'var(--good)':RES[p.res][1]===0?'var(--bad)':'var(--mut)'):'var(--mut)'}">${p.sh?esc(SHOTNAME[p.sh]||'')+' · ':''}${p.res?RES[p.res][0]:'untagged'}</span></button>`).join(''):`<p class="mut">No points were found automatically. ${has?'Play the video and tap “Point starts here” at each serve.':'Open the video to add points by hand.'}</p>`;
+  $$('#plist .pt').forEach(b=>b.onclick=()=>playPt(+b.dataset.i));renderShots()}
+function playPt(i){cur=i;const p=M.points[i];if(!pvid.src)return;pvid.currentTime=Math.max(0,p.s);stopAt=p.e+1.5;pvid.play().catch(()=>{});
+  $('#curPt').textContent=`Point ${i+1} of ${M.points.length} · starts ${fmt(p.r)}`;renderShots();$$('#plist .pt').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));$('#playerBox').scrollIntoView({block:'start',behavior:'smooth'})}
+pvid.addEventListener('timeupdate',()=>{if(stopAt!==null&&pvid.currentTime>=stopAt){pvid.pause();stopAt=null}});
+$$('.tagg .btn,[data-r=skip]').forEach(b=>b.onclick=()=>{if(cur<0||!M.points[cur])return;const p=M.points[cur],t=pvid.currentTime;
+  if(!pvid.paused&&t>p.r+1&&t<p.e+12)p.e=t;p.res=b.dataset.r;M.st=stats(M);saveMatchSoon();renderPts();
+  const nx=M.points.findIndex((q,j)=>j>cur&&!q.res);if(nx>=0)playPt(nx);else{pvid.pause();cur=-1;$('#curPt').textContent='All points tagged. See the Overview and Tips tabs.'}});
+$('#addPt').onclick=()=>{if(!pvid.src)return;const t=pvid.currentTime;M.points.push({s:Math.max(0,t-1),r:t,e:Math.min(M.file.dur,t+15),res:null,a:1});M.points.sort((a,b)=>a.s-b.s);cur=M.points.findIndex(p=>p.r===t);saveMatchSoon();renderPts();$('#curPt').textContent=`Point added at ${fmt(t)}. Tag it when it ends.`;stopAt=null};
+$('#spd').onclick=()=>{const r=[1,1.5,2],n=r[(r.indexOf(pvid.playbackRate)+1)%3];pvid.playbackRate=n;$('#spd').textContent='Speed '+n+'×'};
+$('#file2').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size!==M.file.size&&!confirmName(f))return;if(vid.src)URL.revokeObjectURL(vid.src);vid.src=URL.createObjectURL(f);pvid.src=vid.src;M.videoOK=true;renderPts()};
+function confirmName(f){$('#matchMsg').textContent=`That file (${f.name}) is not the one analyzed (${M.file.name}). Times may not line up.`;return true}
+/* heatmap */
+let hmP=0;function renderHm(){const s=M.st;$('#hmChips').innerHTML=NAMES.map((n,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===hmP}"><span class="dot" style="background:${PCOL[i]}"></span>${n}</button>`).join('');
+  $$('#hmChips .chip').forEach(b=>b.onclick=()=>{hmP=+b.dataset.i;renderHm()});
+  const h=s.pl[hmP].heat,mx=Math.max(...h)||1;let r='';for(let y=0;y<20;y++)for(let x=0;x<20;x++){const v=h[y*20+x]/mx;if(v>0.02)r+=`<rect x="${x/2}" y="${y/2}" width="0.5" height="0.5" fill="${PCOL[hmP]}" opacity="${(0.15+0.85*Math.sqrt(v)).toFixed(2)}"/>`}
+  let zb='';for(let z=0;z<3;z++){const a=[0,ZN,ZM][z];zb+=`<text x="10.4" y="${a+0.5}" font-size="0.42" fill="#fff" opacity=".8" text-anchor="end">${ZNAME[z]}</text>`}
+  $('#hmSvg').innerHTML=`<line x1="0" x2="10" y1="${ZN}" y2="${ZN}" stroke="#fff" stroke-width="0.04" stroke-dasharray="0.2 0.2" opacity=".5"/><line x1="0" x2="10" y1="${ZM}" y2="${ZM}" stroke="#fff" stroke-width="0.04" stroke-dasharray="0.2 0.2" opacity=".5"/>`+r+courtLinesSvg(true)+zb;
+  const p=s.pl[hmP];$('#hmNote').textContent=isFinite(p.z[0])?`${NAMES[hmP]}: net ${pc(p.z[0])}, middle ${pc(p.z[1])}, back ${pc(p.z[2])}.${isFinite(p.glass)?' Average distance from the back glass when defending: '+p.glass.toFixed(1)+' m.':''}`:`${NAMES[hmP]} was not tracked.`}
+function renderTips(){const st=M.st,eS=Object.entries(st.byShot.err).sort((a,b)=>b[1]-a[1]),eT=eS.reduce((a,b)=>a+b[1],0),mx=eS.length?eS[0][1]:1;
+  const leak=eT?`<div class="tip"><h4>Your errors by shot</h4>${eS.map(([k,n])=>`<div class="lk"><span>${esc(SHOTNAME[k]||k)}</span><i style="width:${(100*n/mx).toFixed(0)}%"></i><span class="n">${n}</span></div>`).join('')}<p class="m">From ${eT} of your errors that have a shot tagged. Tag the shot on each point (in the Points tab) to fill this in.</p></div>`:'';
+  $('#tipList').innerHTML=leak+tips(st).map(t=>`<div class="tip"><h4>${esc(t.h)}</h4><p>${esc(t.p)}</p>${t.m?`<p class="m">${esc(t.m)}</p>`:''}${t.practice?`<button class="btn pri" data-practice="${esc(t.practice)}" data-why="${esc(t.m||'')}" style="margin-top:8px">Practice this</button>`:''}</div>`).join('');
+  $$('[data-practice]').forEach(b=>b.onclick=()=>{if(window.top!==window.self)tellApp({type:'practice',stroke:b.dataset.practice,why:b.dataset.why});else location.href='index.html#learn'})}
+function stopVideo(){pvid.pause()}
+$('#copyData').onclick=async()=>{const s=M.st;const txt=JSON.stringify({date:M.date,dur:M.file.dur,hz:M.hz,mode:M.mode,geo:M.geo,points:M.points,summary:{you:s.pl[0].z,pair:s.pair,won:s.won,lost:s.lost}});
+  try{await navigator.clipboard.writeText(txt);$('#matchMsg').textContent='Copied. You can paste it into a chat with Claude.'}catch(e){$('#matchMsg').textContent='Copying isn\'t allowed here.'}};
+$('#delMatch').onclick=async()=>{if(!await ask('Delete this match and its data?'))return;await store.del({id:M.id,tn:M.tn});M=null;show('vHome');renderHome()};
+
+/* ---------- start ---------- */
+window.__pt={async det(t,boost=true){await seekDraw(t);const gs=capture(frameCv,geo,boost);let raw=[];for(const g of gs)raw=raw.concat((await detectG(g)).map(d=>({x1:d.x1|0,y1:d.y1|0,x2:d.x2|0,y2:d.y2|0,sc:+d.sc.toFixed(2),r:g.r.w|0})));const f=await detectFrame(capture(frameCv,geo,boost),geo);return{raw,kept:f.map(d=>({x1:d.x1|0,y1:d.y1|0,x2:d.x2|0,y2:d.y2|0,x:+d.x.toFixed(2),y:+d.y.toFixed(2),sc:+d.sc.toFixed(2)})),A:geo.A,B:geo.B}},get M(){return M},setCal(p,set){calPts=p;$('#nearSet').value=set;drawCal()},pick(i){meIdx=i;$('#toStep3').disabled=false;drawCal()},get dets(){return setupDets},findPoints,series,stats,tips,vid};
+renderHome();
+(async()=>{await migrateLS();renderHome()})();
+}
+</script>
+</body>
+</html>
