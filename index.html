@@ -238,8 +238,7 @@ claude-header.top,.top{display:flex;align-items:center;gap:12px;background:var(-
 </style>
 <section class="view hidden" id="v-match" data-view="match">
   <iframe id="matchFrame" title="Match tracker" allow="screen-wake-lock; fullscreen; autoplay"></iframe>
-  <div class="wrap hidden" id="matchCard" style="padding-top:18px;padding-bottom:28px"><div class="focus"><span class="k">Match tracker</span><h3>Matches live in the full app</h3><p>Film a match from high behind the back glass and the full app tracks all four players: time at the net, in no-man's-land and at the back, heatmaps, points, your stance, and errors by shot. It runs on your phone and needs the camera and on-device tracking, which only work outside Claude.</p><div class="acts"><a class="btn primary" href="https://mousawi45.github.io/padel-coach/#match" target="_blank" rel="noopener">Open the full app</a></div></div></div>
-</section>
+  </section>
 <section class="view wrap hidden" id="v-progress" data-view="progress">
   <div class="pg"><div id="focus"></div><h3 class="sec-h" id="pMatchesH">Matches</h3><div class="ps" id="pMatches"></div><h3 class="sec-h">Technique</h3><div class="ps" id="pStrokes"></div><h3 class="sec-h">Sessions</h3><ul class="hist" id="pHist"></ul><p class="note" id="pStore"></p><div class="bk hidden" id="backup"><button class="btn" id="bkOut">Back up everything</button><label class="btn"><input type="file" accept="application/json,.json" id="bkIn" class="hidden">Restore a backup</label><span class="note" id="bkMsg" style="margin:0"></span></div></div>
 </section>
@@ -1489,8 +1488,8 @@ function runTick(){
 function endRun(){ if(!Run.on) return; Run.on=false; clearInterval(Run.timer); Voice.stop(); try{Run.wl&&Run.wl.release();}catch(e){} const r=$('#run'); r&&r.remove(); }
 
 // ================= PROGRESS =================
-const Store={col:null,ready:null,
-  init(){ this.ready=(async()=>{ const db=await use('db'), user=await use('user'); if(db&&user){ try{ const id=await user.id(); if(id) this.col=db.collection('data/users/'+id); }catch(e){} } })(); return this.ready; },
+const Store={col:null,ready:null,db:null,uid:null,
+  init(){ this.ready=(async()=>{ const db=await use('db'), user=await use('user'); if(db&&user){ try{ const id=await user.id(); if(id){ this.col=db.collection('data/users/'+id); this.db=db; this.uid=id; } }catch(e){} } })(); return this.ready; },
   async list(){ await Promise.race([this.ready,sleep(10000)]); if(this.col){ try{ const snap=await Promise.race([this.col.orderBy('ts','desc').limit(100).get(),sleep(10000).then(()=>null)]); if(snap&&!(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)) return {items:snap.docs.map(d=>d.data()),where:'cloud'}; }catch(e){ console.warn(e); } } return {items:LS.get('sessions',[]),where:'local'}; },
   async save(s){ const loc=LS.get('sessions',[]).filter(x=>x.id!==s.id); loc.unshift(s); LS.set('sessions',loc.slice(0,500)); await Promise.race([this.ready,sleep(4000)]); if(this.col){ try{ await this.col.doc(s.id).set(s); }catch(e){ console.warn(e); } } },
   async del(id){ LS.set('sessions',LS.get('sessions',[]).filter(x=>x.id!==id)); if(this.col){ try{ await this.col.doc(id).delete(); }catch(e){} } }
@@ -1539,7 +1538,16 @@ function openSettings(){
 const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('padelcoach',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
   const tx=(m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),keys:()=>tx('readonly',s=>s.getAllKeys())};})();
-async function listMatches(){ if(window.claude) return []; try{ const ks=(await IDB.keys()).filter(k=>String(k).startsWith('trk:m:')), out=[]; for(const k of ks){ const v=await IDB.get(k); if(v&&v.sum) out.push(v); } return out.sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created)); }catch(e){ return []; } }
+// Matches inside Claude: saved to the account, in the person's private area, as the old tracker did (tracks split into parts).
+async function mcols(){ await Promise.race([Store.ready,sleep(10000)]); if(!Store.db||!Store.uid) throw new Error('saving needs you to be signed in to Claude'); const b='data/users/'+Store.uid+'/lists/'; return {m:Store.db.collection(b+'matches'),t:Store.db.collection(b+'tracks')}; }
+const MATCHDB={
+  async list(){ const c=await mcols(), q=await c.m.get(); return q.docs.map(d=>({...d.data()})); },
+  async saveMatch(doc){ const c=await mcols(); await c.m.doc(doc.id).set(JSON.parse(JSON.stringify(doc))); },
+  async saveTracks(id,str){ const c=await mcols(), parts=[]; for(let i=0;i<str.length;i+=180000) parts.push(str.slice(i,i+180000)); for(let k=0;k<parts.length;k++) await c.t.doc(id+'-'+k).set({id,k,n:parts.length,d:parts[k]}); return parts.length; },
+  async loadTracks(id,n){ const c=await mcols(); let s=''; for(let k=0;k<n;k++){ const d=await c.t.doc(id+'-'+k).get(); if(!d.exists) return null; s+=d.data().d; } return s; },
+  async del(m){ const c=await mcols(); await c.m.doc(m.id).delete(); for(let k=0;k<(m.tn||0);k++) await c.t.doc(m.id+'-'+k).delete(); }
+};
+async function listMatches(){ if(window.claude){ try{ return (await MATCHDB.list()).filter(m=>m&&m.sum).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created)); }catch(e){ return []; } } try{ const ks=(await IDB.keys()).filter(k=>String(k).startsWith('trk:m:')), out=[]; for(const k of ks){ const v=await IDB.get(k); if(v&&v.sum) out.push(v); } return out.sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created)); }catch(e){ return []; } }
 const pct=v=>isFinite(v)?Math.round(v*100)+'%':'–';
 const sumv=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 function computeFocus(items,ms){
@@ -1558,13 +1566,13 @@ function computeFocus(items,ms){
 }
 function renderFocus(items,ms){
   const f=computeFocus(items,ms), el=$('#focus');
-  if(!f){ el.innerHTML=`<div class="focus"><span class="k">Your focus</span><h3>Nothing flagged yet</h3><p>${window.claude?'Analyze a clip in the Coach tab':'Tag the shot on each point of a match, or analyze a clip in the Coach tab'}, and the stroke costing you the most shows up here with a lesson, a drill and a retest.</p></div>`; return; }
+  if(!f){ el.innerHTML=`<div class="focus"><span class="k">Your focus</span><h3>Nothing flagged yet</h3><p>Tag the shot on each point of a match, or analyze a clip in the Coach tab, and the stroke costing you the most shows up here with a lesson, a drill and a retest.</p></div>`; return; }
   const S=strokeById(f.stroke);
   el.innerHTML=`<div class="focus"><span class="k">Your focus</span><h3>${esc(S.name)}</h3><p>${esc(f.why)}</p>${f.tech?`<p>${esc(f.tech)}</p>`:''}${f.retest?`<p>${esc(f.retest)}</p>`:''}<div class="acts"><button class="btn primary" data-focus="1">Practice it</button></div></div>`;
   el.querySelector('[data-focus]').onclick=()=>openPractice(f.stroke,f.why);
 }
 function renderMatches(ms){
-  const show=!window.claude; $('#pMatchesH').classList.toggle('hidden',!show); $('#pMatches').classList.toggle('hidden',!show);
+  const show=true; $('#pMatchesH').classList.toggle('hidden',!show); $('#pMatches').classList.toggle('hidden',!show);
   if(!show) return;
   if(!ms.length){ $('#pMatches').innerHTML='<div class="empty">No matches yet. Film one from high behind the back glass and analyze it in the Match tab.</div>'; return; }
   const ser=[...ms].reverse().slice(-12), last=ms[0].sum;
@@ -1589,12 +1597,12 @@ function openPractice(stroke,why){
 }
 let matchLoaded=false;
 function openMatchTab(){
-  if(window.claude){ $('#matchFrame').classList.add('hidden'); $('#matchCard').classList.remove('hidden'); $('#v-match').classList.add('wrap'); return; }
-  if(!matchLoaded){ matchLoaded=true; $('#matchFrame').src='match.html'; }
+  if(!matchLoaded){ matchLoaded=true; $('#matchFrame').src=window.claude?'match.html#claude':'match.html'; }
 }
 function setHdr(){ const h=$('.top'); if(h) document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px'); }
 window.addEventListener('resize',setHdr);
-window.addEventListener('message',e=>{ if(e.origin!==location.origin) return; const m=e.data||{};
+window.addEventListener('message',async e=>{ const fw=$('#matchFrame').contentWindow; if(!fw||e.source!==fw) return; const m=e.data||{};
+  if(m.type==='db'&&window.claude&&MATCHDB[m.op]){ try{ const val=await MATCHDB[m.op](...(m.args||[])); fw.postMessage({type:'dbr',rid:m.rid,ok:true,val},'*'); }catch(err){ fw.postMessage({type:'dbr',rid:m.rid,ok:false,err:String(err&&err.message||err)},'*'); } return; }
   if(m.type==='practice') openPractice(m.stroke,m.why);
   if(m.type==='matchSaved'&&route==='progress') renderProgress(); });
 const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};

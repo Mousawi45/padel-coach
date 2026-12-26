@@ -107,7 +107,7 @@ details ol,details ul{padding-left:20px;margin:6px 0 14px}details li{margin:4px 
     <details><summary>What it measures, and what it can't yet</summary><ul>
       <li><b>Measures:</b> where all 4 players stand (the camera image is converted to a top-down court), time in each zone, distance covered, how you and your partner move as a pair, and when points start (from the serve setup).</li>
       <li><b>You add:</b> who won each point and how (winner or error). It takes one tap per point while you watch it back.</li>
-      <li><b>Also:</b> your stance (knee bend and racket height) for you and your partner while you are on the near side, and the shot you tag on each point.</li>
+      <li id="stanceLi"><b>Also:</b> your stance (knee bend and racket height) for you and your partner while you are on the near side, and the shot you tag on each point.</li>
       <li><b>Not yet:</b> ball tracking. A phone can't follow the ball reliably. For stroke technique, film from the side and use the Coach tab.</li>
       <li><b>Accuracy:</b> it checks 1–4 frames per second, so distance covered is an underestimate. It tracks position, not speed.</li>
     </ul></details>
@@ -428,15 +428,21 @@ let db=null,dbChecked=true;const LS='padelTracker.v1';
 const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('padelcoach',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),keys:()=>tx('readonly',s=>s.getAllKeys())}})();
-const tellApp=m=>{try{if(window.top!==window.self)parent.postMessage(m,location.origin)}catch(e){}};
-const store={
+const INCLAUDE=location.hash.indexOf('claude')>=0;
+const tellApp=m=>{try{if(window.top!==window.self)parent.postMessage(m,'*')}catch(e){}};
+// Inside Claude the page has no storage of its own: the app around it saves matches to the Claude account.
+const bridge=(()=>{let n=0;const wait={};window.addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data||{};if(m.type==='dbr'&&wait[m.rid]){const w=wait[m.rid];delete wait[m.rid];m.ok?w.res(m.val):w.rej(new Error(m.err||'could not save'))}});
+  return(op,...args)=>new Promise((res,rej)=>{const rid=++n;wait[rid]={res,rej};parent.postMessage({type:'db',rid,op,args},'*');setTimeout(()=>{if(wait[rid]){delete wait[rid];rej(new Error('the app did not answer'))}},30000)})})();
+const storeC={list:()=>bridge('list'),async saveMatch(m){await bridge('saveMatch',m);tellApp({type:'matchSaved'})},saveTracks:(id,str)=>bridge('saveTracks',id,str),loadTracks:(id,n)=>bridge('loadTracks',id,n),async del(m){await bridge('del',{id:m.id,tn:m.tn});tellApp({type:'matchSaved'})}};
+const storeIDB={
   async list(){const ks=(await IDB.keys()).filter(k=>String(k).startsWith('trk:m:')),out=[];for(const k of ks){const v=await IDB.get(k);if(v)out.push(v)}return out},
   async saveMatch(m){await IDB.set('trk:m:'+m.id,m);tellApp({type:'matchSaved'})},
   async saveTracks(id,str){await IDB.set('trk:t:'+id,str);return 1},
   async loadTracks(id,n){return (await IDB.get('trk:t:'+id))||null},
   async del(m){await IDB.del('trk:m:'+m.id);await IDB.del('trk:t:'+m.id);tellApp({type:'matchSaved'})}
 };
-async function migrateLS(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o||!o.m)return;for(const id in o.m){await IDB.set('trk:m:'+id,o.m[id]);if(o.t&&o.t[id])await IDB.set('trk:t:'+id,o.t[id])}localStorage.removeItem(LS)}catch(e){}}
+const store=INCLAUDE?storeC:storeIDB;
+async function migrateLS(){if(INCLAUDE)return;try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o||!o.m)return;for(const id in o.m){await IDB.set('trk:m:'+id,o.m[id]);if(o.t&&o.t[id])await IDB.set('trk:t:'+id,o.t[id])}localStorage.removeItem(LS)}catch(e){}}
 const encTracks=sm=>sm.map(s=>Math.round(s.t*100)+'|'+s.p.map(p=>p?Math.round(p.x*100)+','+Math.round(p.y*100)+(p.k!=null?(p.cut?',1':',0')+','+p.k+','+p.h:(p.cut?',1':'')):'').join('|')).join('\n');
 const decTracks=str=>str.split('\n').filter(Boolean).map(l=>{const a=l.split('|');return{t:+a[0]/100,p:a.slice(1,5).map(q=>{if(!q)return null;const b=q.split(',');const o={x:+b[0]/100,y:+b[1]/100,cut:b[2]==='1'};if(b.length>=5){o.k=+b[3];o.h=+b[4]}return o})}});
 
@@ -526,7 +532,7 @@ $('#homeBtn').onclick=()=>{if(M&&M.dirty)saveMatchSoon(0);stopVideo();show('vHom
 let matches=[];
 async function renderHome(){
   try{matches=(await store.list()).sort((a,b)=>(b.date+b.created).localeCompare(a.date+a.created))}catch(e){matches=[]}
-  $('#dbNote').textContent='Matches are saved on this phone. Progress → Back up keeps a copy.';
+  $('#dbNote').textContent=INCLAUDE?'Matches are saved to your Claude account. Only you can see them.':'Matches are saved on this phone. Progress → Back up keeps a copy.';
   const L=$('#mlist');
   if(!matches.length){L.innerHTML='<p class="mut" style="margin:0">No matches yet. Record one, then tap “Analyze a match video”.</p>'}
   else L.innerHTML=matches.map((m,i)=>{const s=m.sum||{};return`<button class="mcard" data-i="${i}"><span><b>${esc(new Date(m.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><span class="k"><span>Net <em>${pc(s.net)}</em></span><span>Middle <em>${pc(s.mid)}</em></span><span>Split <em>${pc(s.split)}</em></span>${s.won+s.lost?`<span>Won <em>${s.won}/${s.won+s.lost}</em></span>`:''}</span></span><span class="mut small">${esc(fmt(m.file&&m.file.dur||0))}</span></button>`}).join('');
@@ -742,6 +748,7 @@ $('#delMatch').onclick=async()=>{if(!await ask('Delete this match and its data?'
 /* ---------- start ---------- */
 window.__pt={async det(t,boost=true){await seekDraw(t);const gs=capture(frameCv,geo,boost);let raw=[];for(const g of gs)raw=raw.concat((await detectG(g)).map(d=>({x1:d.x1|0,y1:d.y1|0,x2:d.x2|0,y2:d.y2|0,sc:+d.sc.toFixed(2),r:g.r.w|0})));const f=await detectFrame(capture(frameCv,geo,boost),geo);return{raw,kept:f.map(d=>({x1:d.x1|0,y1:d.y1|0,x2:d.x2|0,y2:d.y2|0,x:+d.x.toFixed(2),y:+d.y.toFixed(2),sc:+d.sc.toFixed(2)})),A:geo.A,B:geo.B}},get M(){return M},setCal(p,set){calPts=p;$('#nearSet').value=set;drawCal()},pick(i){meIdx=i;$('#toStep3').disabled=false;drawCal()},get dets(){return setupDets},findPoints,series,stats,tips,vid};
 renderHome();
+if(INCLAUDE){const o=$('#stance');o.checked=false;o.closest('.opt').hidden=true;$('#stanceLi').hidden=true}
 (async()=>{await migrateLS();renderHome()})();
 }
 </script>
